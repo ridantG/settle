@@ -36,8 +36,7 @@ export default function ProfileDetail({ variant }: { variant: "room" | "roommate
 
     const getProfileData = useCallback(async (currentUserId: string) => {
         if (!profileId || !currentUserId) return setLoading(false);
-        const select = variant === "roommate" ? "*, preferences (budget, city)" : "*";
-        const { data: profileData, error: profileError } = await supabase.from("profiles").select(select).eq("id", profileId).single();
+        const { data: profileData, error: profileError } = await supabase.from("profiles").select("*").eq("id", profileId).single();
         if (profileError) {
             toast.error("Could not load this profile.");
             setLoading(false);
@@ -45,9 +44,9 @@ export default function ProfileDetail({ variant }: { variant: "room" | "roommate
         }
         setProfile(profileData as unknown as MatchProfile);
         const { data: scoreData, error: scoreError } = await supabase.rpc("calculate_compatibility", { user1_id: currentUserId, user2_id: profileId });
-        if (!scoreError && typeof scoreData === "number") setCompatibilityScore(Math.round(scoreData));
+        if (!scoreError && typeof scoreData === "number" && scoreData > 0) setCompatibilityScore(Math.round(scoreData));
         setLoading(false);
-    }, [supabase, profileId, variant]);
+    }, [supabase, profileId]);
 
     useEffect(() => {
         const fetchInitialData = async () => {

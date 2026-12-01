@@ -61,7 +61,8 @@ export function normalize(p: MatchProfile) {
         city: p.city || p.preferences?.city || null,
         budget: p.preferences?.budget ?? null,
         flatPhotos: p.flat_image_urls?.filter(Boolean) ?? [],
-        score: typeof p.compatibility_score === 'number' ? Math.round(p.compatibility_score) : null,
+        // The ranking function returns 0 when it has nothing to compare, so treat 0 as unknown.
+        score: typeof p.compatibility_score === 'number' && p.compatibility_score > 0 ? Math.round(p.compatibility_score) : null,
         lifestyle: [
             { Icon: FaUtensils, title: 'Diet', label: p.dietary_preference || p.diet },
             { Icon: FaSmoking, title: 'Smoking', label: p.smoking_habit || fromBool(p.smokes, 'Smoker', 'Non-smoker') },
