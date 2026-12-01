@@ -104,7 +104,7 @@ export default function MatchCard({ profile, variant, onLike, onDismiss, isProce
                 {variant === 'room' ? (
                     <div className="relative h-52 bg-gray-100">
                         {p.flatPhotos.length > 0 ? (
-                            <img src={p.flatPhotos[photoIndex]} alt={`${p.name}'s place, photo ${photoIndex + 1}`} className="h-full w-full object-cover" />
+                            <img loading="lazy" decoding="async" src={p.flatPhotos[photoIndex]} alt={`${p.name}'s place, photo ${photoIndex + 1}`} className="h-full w-full object-cover" />
                         ) : (
                             <div className="h-full w-full flex items-center justify-center text-sm text-gray-400">No photos of the place yet</div>
                         )}

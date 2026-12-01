@@ -18,7 +18,7 @@ const RentalCard = ({ rental }: { rental: any }) => (
     <Link href={`/rentals/${rental.id}`} className="group card overflow-hidden transition duration-300 hover:-translate-y-1 hover:shadow-xl">
         <div className="relative aspect-[4/3] bg-gray-100 overflow-hidden">
             {rental.image_urls?.[0] ? (
-                <img src={rental.image_urls[0]} alt={rental.title} className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
+                <img loading="lazy" decoding="async" src={rental.image_urls[0]} alt={rental.title} className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
             ) : (
                 <div className="h-full w-full flex items-center justify-center text-sm text-gray-400">No photo</div>
             )}

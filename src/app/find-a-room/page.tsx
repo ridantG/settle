@@ -58,7 +58,8 @@ export default function FindARoomPage() {
     setLoading(true);
     const loadingToast = toast.loading('Saving your details...');
 
-    const { data: { user } } = await supabase.auth.getUser();
+    const { data: { session } } = await supabase.auth.getSession();
+            const user = session?.user ?? null;
     if (!user) {
       toast.error("You must be logged in to continue.");
       setLoading(false);

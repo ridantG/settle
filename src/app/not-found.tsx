@@ -18,7 +18,8 @@ export default function NotFound() {
         const checkSession = async () => {
             try {
                 const supabase = createClient();
-                const { data: { user } } = await supabase.auth.getUser();
+                const { data: { session } } = await supabase.auth.getSession();
+            const user = session?.user ?? null;
                 if (user) {
                     setIsLoggedIn(true);
                 }

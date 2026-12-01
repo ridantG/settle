@@ -17,7 +17,8 @@ export default function CreateRentalPage() {
 
     useEffect(() => {
         const fetchUser = async () => {
-            const { data: { user } } = await supabase.auth.getUser();
+            const { data: { session } } = await supabase.auth.getSession();
+            const user = session?.user ?? null;
             if (!user) router.push('/');
             else setUser(user);
         };

@@ -52,7 +52,7 @@ export default async function RentalDetailPage({ params }: { params: Promise<{ i
                             <div className="grid grid-cols-4 sm:grid-cols-6 gap-3">
                                 {photos.slice(1).map((url, i) => (
                                     <a key={url} href={url} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-xl border border-gray-200">
-                                        <img src={url} alt={`${rental.title}, photo ${i + 2}`} className="aspect-square w-full object-cover transition hover:opacity-90" />
+                                        <img loading="lazy" decoding="async" src={url} alt={`${rental.title}, photo ${i + 2}`} className="aspect-square w-full object-cover transition hover:opacity-90" />
                                     </a>
                                 ))}
                             </div>

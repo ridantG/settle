@@ -53,7 +53,8 @@ function OnboardingContent() {
     let isMounted = true;
     const loadProfile = async () => {
       try {
-        const { data: { user } } = await supabase.auth.getUser();
+        const { data: { session } } = await supabase.auth.getSession();
+            const user = session?.user ?? null;
         if (!user) { router.push('/'); return; }
 
         const { data: profile } = await supabase.from('profiles').select('*').eq('id', user.id).single();
@@ -106,7 +107,8 @@ function OnboardingContent() {
   const onSubmit: SubmitHandler<FormData> = async (data) => {
     try {
       setLoading(true);
-      const { data: { user } } = await supabase.auth.getUser();
+      const { data: { session } } = await supabase.auth.getSession();
+            const user = session?.user ?? null;
       if (!user) throw new Error("No user");
 
       const { error } = await supabase.from('profiles').upsert({

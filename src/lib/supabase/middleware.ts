@@ -42,5 +42,7 @@ export const createClient = (request: NextRequest) => {
     }
   )
 
-  return { supabase, response }
+  // setAll() may replace `response` after a token refresh, so callers must read it
+  // lazily; returning the variable directly would drop the refreshed cookies.
+  return { supabase, getResponse: () => response }
 }

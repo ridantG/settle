@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import LogoutButton from './LogoutButton';
 
 const NAV = [
     { href: '/admin/dashboard', label: 'Overview' },
@@ -28,7 +29,10 @@ export default function AdminShell({ active, title, subtitle, children }: { acti
                             ))}
                         </nav>
                     </div>
-                    <Link href="/" className="text-sm font-medium text-gray-400 hover:text-white">View site &rarr;</Link>
+                    <div className="flex items-center gap-2">
+                        <Link href="/dashboard" className="rounded-lg px-3 py-2 text-sm font-medium text-gray-400 hover:text-white">View site</Link>
+                        <LogoutButton className="rounded-lg bg-white/10 px-3 py-2 text-sm font-medium text-white hover:bg-white/20 disabled:opacity-50" />
+                    </div>
                 </div>
             </header>
             <main className="page">

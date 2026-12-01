@@ -27,7 +27,7 @@ const LikedYouCard = ({ profile }: { profile: Profile }) => {
         >
             <div className="relative aspect-[4/5] bg-green-50">
                 {photo ? (
-                    <img src={photo} alt={profile.name || 'Settle member'} className="h-full w-full object-cover" />
+                    <img loading="lazy" decoding="async" src={photo} alt={profile.name || 'Settle member'} className="h-full w-full object-cover" />
                 ) : (
                     <div className="h-full w-full flex items-center justify-center">
                         <Avatar name={profile.name} className="h-20 w-20 text-2xl" />

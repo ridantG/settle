@@ -51,7 +51,8 @@ export default function PreferencesPage() {
   // 1. Load existing profile data
   useEffect(() => {
     const loadProfile = async () => {
-      const { data: { user } } = await supabase.auth.getUser();
+      const { data: { session } } = await supabase.auth.getSession();
+            const user = session?.user ?? null;
       if (!user) {
         router.push('/');
         return;
@@ -118,7 +119,8 @@ export default function PreferencesPage() {
   const onSubmit: SubmitHandler<FormData> = async (data) => {
     try {
       setLoading(true);
-      const { data: { user } } = await supabase.auth.getUser();
+      const { data: { session } } = await supabase.auth.getSession();
+            const user = session?.user ?? null;
       if (!user) throw new Error('No user found');
 
       // FIX: Use 'upsert' instead of 'update'.

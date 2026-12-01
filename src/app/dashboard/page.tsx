@@ -31,12 +31,6 @@ export default async function DashboardPage() {
         .select('*')
         .single();
     
-    // 4. Admin Redirect
-    // Admins have a totally different dashboard, so we send them away.
-    if (profile?.is_admin) {
-        redirect('/admin/dashboard');
-    }
-
     // 5. Render the Dashboard Menu
     // We do NOT redirect Seekers or Listers automatically anymore.
     // We let them see the menu so they can choose to go to "Forum", "Tiffin", etc.

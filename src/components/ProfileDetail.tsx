@@ -51,7 +51,8 @@ export default function ProfileDetail({ variant }: { variant: "room" | "roommate
 
     useEffect(() => {
         const fetchInitialData = async () => {
-            const { data: { user } } = await supabase.auth.getUser();
+            const { data: { session } } = await supabase.auth.getSession();
+            const user = session?.user ?? null;
             if (user) getProfileData(user.id);
             else router.push("/");
         };
@@ -153,7 +154,7 @@ export default function ProfileDetail({ variant }: { variant: "room" | "roommate
                                 <div className="mt-4 grid grid-cols-2 md:grid-cols-3 gap-3">
                                     {p.flatPhotos.map((url, i) => (
                                         <a key={url} href={url} target="_blank" rel="noreferrer" className={i === 0 ? "col-span-2 row-span-2" : ""}>
-                                            <img src={url} alt={`Photo ${i + 1} of the place`} className="h-full w-full min-h-32 object-cover rounded-xl transition hover:opacity-90" />
+                                            <img loading="lazy" decoding="async" src={url} alt={`Photo ${i + 1} of the place`} className="h-full w-full min-h-32 object-cover rounded-xl transition hover:opacity-90" />
                                         </a>
                                     ))}
                                 </div>

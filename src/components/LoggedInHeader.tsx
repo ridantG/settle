@@ -37,14 +37,16 @@ export default function LoggedInHeader() {
     const [isDropdownOpen, setIsDropdownOpen] = useState(false);
     const [isModalOpen, setIsModalOpen] = useState(false);
     const dropdownRef = useRef<HTMLDivElement>(null);
-    const [me, setMe] = useState<{ name: string | null; photo: string | null; role: string | null } | null>(null);
+    const [me, setMe] = useState<{ name: string | null; photo: string | null; role: string | null; isAdmin: boolean } | null>(null);
 
     useEffect(() => {
         (async () => {
-            const { data: { user } } = await supabase.auth.getUser();
+            // getSession reads the local session (no network call); middleware already verified it.
+            const { data: { session } } = await supabase.auth.getSession();
+            const user = session?.user ?? null;
             if (!user) return;
-            const { data } = await supabase.from('profiles').select('name, avatar_url, image_url, role').eq('id', user.id).single();
-            setMe({ name: data?.name ?? user.user_metadata?.full_name ?? null, photo: photoOf(data), role: data?.role ?? null });
+            const { data } = await supabase.from('profiles').select('name, avatar_url, image_url, role, is_admin').eq('id', user.id).single();
+            setMe({ name: data?.name ?? user.user_metadata?.full_name ?? null, photo: photoOf(data), role: data?.role ?? null, isAdmin: !!data?.is_admin });
         })();
     }, [supabase]);
 
@@ -147,6 +149,7 @@ export default function LoggedInHeader() {
                                         </div>
                                     )}
                                     <Link href="/preferences" className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50" onClick={() => setIsDropdownOpen(false)}>My Profile</Link>
+                                    {me?.isAdmin && <Link href="/admin/dashboard" className="block px-4 py-2 text-sm font-medium text-green-700 hover:bg-green-50" onClick={() => setIsDropdownOpen(false)}>Admin panel</Link>}
                                     <button onClick={handleSwitchRole} className="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 flex items-center">
                                         <SwitchIcon /> Switch Role
                                     </button>
