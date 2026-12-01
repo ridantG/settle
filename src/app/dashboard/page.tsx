@@ -5,7 +5,6 @@ export const dynamic = 'force-dynamic';
 import { createClient } from '@/lib/supabase/server';
 import { redirect } from 'next/navigation';
 import LoggedInHeader from '@/components/LoggedInHeader';
-import Footer from '@/components/Footer';
 import DashboardClient from './DashboardClient'; 
 
 export default async function DashboardPage() {

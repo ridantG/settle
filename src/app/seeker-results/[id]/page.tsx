@@ -5,7 +5,7 @@
 
 import { createClient } from "@/lib/supabase/client";
 import { useEffect, useState, useCallback, useMemo } from "react";
-import toast, { Toaster } from "react-hot-toast";
+import toast from "react-hot-toast";
 import LoggedInHeader from "@/components/LoggedInHeader";
 import { useParams, useRouter } from "next/navigation";
 import { type User } from "@supabase/supabase-js";
@@ -80,7 +80,7 @@ export default function ListerDetailPage() {
 
     return (
         <div className="min-h-screen bg-gray-100">
-            <Toaster position="top-center" /><LoggedInHeader />
+            <LoggedInHeader />
             <main className="max-w-4xl mx-auto py-12 px-4">
                  <div className="bg-white rounded-2xl shadow-xl overflow-hidden">
                     <div className="grid grid-cols-1 md:grid-cols-3">

@@ -4,7 +4,7 @@
 "use client";
 
 import { useState } from 'react';
-import toast, { Toaster } from 'react-hot-toast';
+import toast from 'react-hot-toast';
 import { useRouter } from 'next/navigation';
 import { type Profile } from '@/lib/schemas'; // <-- THE FIX: Import the single source of truth
 
@@ -69,10 +69,9 @@ export default function UserDetailClient({ profile: initialProfile }: { profile:
 
     return (
         <>
-            <Toaster position="top-center" />
             
             {showBanModal && (
-                 <div className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
+                 <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
                     <div className="bg-white rounded-lg shadow-xl p-8 max-w-sm w-full">
                         <h2 className="text-2xl font-bold text-red-600">Ban User?</h2>
                         <p className="text-gray-600 mt-4">Are you sure you want to permanently ban and delete <span className="font-bold">{profile.name}</span>? This action is irreversible.</p>

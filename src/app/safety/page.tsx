@@ -1,5 +1,4 @@
 import LoggedInHeader from '@/components/LoggedInHeader';
-import Footer from '@/components/Footer';
 
 export default function SafetyCenterPage() {
     return (
@@ -32,7 +31,6 @@ export default function SafetyCenterPage() {
                     </div>
                 </div>
             </main>
-            <Footer />
         </div>
     );
 }

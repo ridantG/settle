@@ -8,7 +8,6 @@ import EmptyState from '@/components/EmptyState';
 import { type User } from '@supabase/supabase-js';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import toast, { Toaster } from 'react-hot-toast';
 
 // This is the correct type for a user profile.
 type Profile = {
@@ -22,7 +21,7 @@ type Profile = {
 // A simple, strongly-typed card for the grid
 const LikedYouCard = ({ profile }: { profile: Profile }) => (
     <Link href={profile.role === 'seeker' ? `/roommate-results/${profile.id}` : `/seeker-results/${profile.id}`}>
-        <div className="bg-white rounded-lg shadow-md overflow-hidden group transition-transform duration-300 hover:scale-105">
+        <div className="bg-white rounded-lg shadow-md overflow-hidden group transition duration-300 hover:-translate-y-1 hover:shadow-xl">
             <img 
                 src={profile.image_url || 'https://placehold.co/200x200'} 
                 alt={profile.name || 'User'} 
@@ -71,7 +70,6 @@ export default async function LikesYouPage() {
 
     return (
         <div className="min-h-screen bg-gray-100">
-            <Toaster position="top-center" />
             <LoggedInHeader />
             <main className="max-w-7xl mx-auto py-12 px-4">
                 <h1 className="text-4xl font-bold text-gray-800 mb-8">Who's Interested In You</h1>

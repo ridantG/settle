@@ -9,7 +9,7 @@ import { createClient } from '@/lib/supabase/client';
 import { useForm, SubmitHandler } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import toast, { Toaster } from 'react-hot-toast';
+import toast from 'react-hot-toast';
 
 // --- Zod Schema ---
 const onboardingSchema = z.object({
@@ -140,7 +140,6 @@ function OnboardingContent() {
 
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col justify-center py-12 sm:px-6 lg:px-8">
-      <Toaster position="top-center" />
       <div className="sm:mx-auto sm:w-full sm:max-w-md">
         <h2 className="mt-6 text-center text-3xl font-extrabold text-gray-900">Tell us about yourself</h2>
         <p className="mt-2 text-center text-gray-600">These details help us find your perfect match.</p>

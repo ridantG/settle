@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import { Inter } from 'next/font/google';
+import { Toaster } from 'react-hot-toast';
 import './globals.css';
-import Footer from '@/components/Footer'; // <-- IMPORT THE FOOTER
+import Footer from '@/components/Footer';
 
 const inter = Inter({ subsets: ['latin'] });
 
@@ -17,11 +18,12 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={`${inter.className} flex flex-col min-h-screen`}>
+      <body className={`${inter.className} flex flex-col min-h-screen bg-gray-50 text-gray-900`}>
+        <Toaster position="top-center" toastOptions={{ style: { borderRadius: '12px' } }} />
         <div className="flex-grow">
           {children}
         </div>
-        <Footer /> {/* <-- THE FOOTER IS CORRECTLY PLACED HERE */}
+        <Footer />
       </body>
     </html>
   );

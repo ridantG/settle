@@ -5,7 +5,6 @@ import { createClient } from '@/lib/supabase/server';
 import LoggedInHeader from '@/components/LoggedInHeader';
 import { notFound, redirect } from 'next/navigation';
 import ContactSellerButton from './ContactSellerButton'; // <-- Import the new button
-import { Toaster } from 'react-hot-toast'; // We need this for the button's toasts
 
 async function fetchRental(id: string) {
     const supabase = createClient();
@@ -27,7 +26,6 @@ export default async function RentalDetailPage({ params }: { params: { id: strin
 
     return (
         <div className="min-h-screen bg-gray-100">
-            <Toaster position="top-center" />
             <LoggedInHeader />
             <main className="max-w-4xl mx-auto py-12 px-4">
                 <div className="bg-white rounded-lg shadow-xl overflow-hidden">

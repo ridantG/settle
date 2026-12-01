@@ -9,7 +9,7 @@ import RecentActivityRow from './RecentActivityRow';
 // --- Reusable UI Components for the Dashboard ---
 const StatCard = ({ title, value, icon, link }: { title: string; value: string | number; icon: React.ReactNode; link?: string }) => {
     const cardContent = (
-        <div className="bg-white p-6 rounded-lg shadow-md flex items-center gap-6 transition-all duration-300 hover:shadow-xl hover:scale-105">
+        <div className="bg-white p-6 rounded-lg shadow-md flex items-center gap-6 transition-all duration-300 hover:shadow-xl hover:-translate-y-1">
             <div className="bg-green-100 p-4 rounded-full">{icon}</div>
             <div>
                 <p className="text-sm font-medium text-gray-500">{title}</p>

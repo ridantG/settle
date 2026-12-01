@@ -3,7 +3,7 @@
 import { useMemo, useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
-import toast, { Toaster } from 'react-hot-toast';
+import toast from 'react-hot-toast';
 import { useForm, Controller } from 'react-hook-form';
 import { rentalSchema, type RentalSchema } from '@/lib/schemas';
 import LoggedInHeader from '@/components/LoggedInHeader';
@@ -69,7 +69,6 @@ export default function CreateRentalPage() {
 
     return (
         <div className="min-h-screen bg-gray-100">
-            <Toaster position="top-center" />
             <LoggedInHeader />
             <main className="max-w-2xl mx-auto py-12 px-4">
                 <h1 className="text-4xl font-bold text-gray-800 mb-8">Create a New Listing</h1>

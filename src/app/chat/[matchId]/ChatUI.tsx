@@ -7,7 +7,7 @@ import { useState, useEffect, useRef, useMemo } from 'react';
 import { type MessageWithAuthor, type OtherUser } from './page';
 import { type User } from '@supabase/supabase-js';
 import { createClient } from '@/lib/supabase/client';
-import toast, { Toaster } from 'react-hot-toast';
+import toast from 'react-hot-toast';
 import Link from 'next/link';
 
 type ChatUIProps = {
@@ -111,10 +111,9 @@ export default function ChatUI({ initialMessages, otherUser, currentUser, matchI
 
     return (
         <>
-            <Toaster position="top-center" />
             <main className="flex-grow flex flex-col bg-gray-50">
                 {/* Chat Header with Menu */}
-                <div className="bg-white p-4 border-b border-gray-200 flex items-center justify-between gap-4 sticky top-[72px] z-10">
+                <div className="bg-white p-4 border-b border-gray-200 flex items-center justify-between gap-4 sticky top-[65px] z-10">
                     <div className="flex items-center gap-4">
                         <img 
                             src={otherUser.image_url || 'https://placehold.co/40x40'} 

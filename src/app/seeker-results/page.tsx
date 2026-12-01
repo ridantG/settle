@@ -2,9 +2,9 @@
 "use client";
 import { createClient } from "@/lib/supabase/client";
 import { useEffect, useState, useCallback, useMemo } from "react";
-import toast, { Toaster } from "react-hot-toast";
+import toast from "react-hot-toast";
 import LoggedInHeader from "@/components/LoggedInHeader";
-import ListerProfileCard from "@/components/listerProfileCard";
+import MatchCard, { CardSkeletons } from "@/components/MatchCard";
 import EmptyState from "@/components/EmptyState";
 import { useRouter } from "next/navigation";
 import { type User } from "@supabase/supabase-js";
@@ -64,13 +64,15 @@ export default function SeekerResultsPage() {
 
     return (
         <div className="min-h-screen bg-gray-50">
-            <Toaster position="top-center" />
             <LoggedInHeader />
             <main className="max-w-screen-xl mx-auto py-12 px-4">
-                <h1 className="text-3xl font-bold text-gray-800 mb-8">Your Top Matches</h1>
-                {loading ? <p>Finding listings...</p> : profiles.length > 0 ? (
+                <div className="mb-8">
+                    <h1 className="text-3xl font-bold text-gray-900">Rooms For You</h1>
+                    <p className="mt-1 text-gray-500">{loading ? 'Finding your best matches…' : `${profiles.length} places, ranked by compatibility`}</p>
+                </div>
+                {loading ? <CardSkeletons /> : profiles.length > 0 ? (
                     <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8">
-                        {profiles.map(profile => (<ListerProfileCard key={profile.id} profile={profile} onLike={handleLike} onDismiss={handleDismiss} isProcessing={processingId === profile.id}/>))}
+                        {profiles.map(profile => (<MatchCard key={profile.id} variant="room" profile={profile} onLike={handleLike} onDismiss={handleDismiss} isProcessing={processingId === profile.id}/>))}
                     </div>
                 ) : <EmptyState title="No Listings Found" message="We couldn't find any compatible listings right now." />}
             </main>

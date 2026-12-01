@@ -6,15 +6,15 @@
 import { createClient } from "@/lib/supabase/client";
 import { type User } from "@supabase/supabase-js";
 import { useRouter } from "next/navigation";
-import toast, { Toaster } from "react-hot-toast";
+import toast from "react-hot-toast";
 
 // --- UI Components ---
 const FeatureCard = ({ onClick, title, description, icon }: { onClick: () => void, title: string, description: string, icon: React.ReactNode }) => (
-    <div onClick={onClick} className="bg-white p-8 rounded-2xl shadow-lg hover:shadow-2xl hover:scale-105 transition-transform duration-300 group h-full flex flex-col text-center cursor-pointer border border-gray-100">
+    <button type="button" onClick={onClick} className="w-full bg-white p-8 rounded-2xl shadow-lg hover:shadow-2xl hover:-translate-y-1 transition duration-300 group h-full flex flex-col text-center border border-gray-100">
         <div className="mx-auto mb-4 transform group-hover:scale-110 transition-transform duration-300">{icon}</div>
         <h3 className="text-2xl font-bold text-gray-900 group-hover:text-green-600 transition-colors">{title}</h3>
         <p className="mt-2 text-gray-500 flex-grow">{description}</p>
-    </div>
+    </button>
 );
 
 const HowItWorksCard = ({ number, title, description, icon }: { number: string, title: string, description: string, icon: React.ReactNode }) => (
@@ -84,7 +84,6 @@ export default function DashboardClient({ user, profile }: DashboardClientProps)
 
     return (
         <main className="flex-grow">
-            <Toaster position="top-center" />
             
             {/* Hero Section */}
             <div className="bg-gray-50 text-center py-20 pt-32 sm:pt-40 px-4">

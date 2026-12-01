@@ -67,7 +67,7 @@ export default function ImageUpload({ label, onUpload }: ImageUploadProps) {
             className="w-32 h-32 rounded-full object-cover border-4 border-white shadow-md"
           />
           {uploading && (
-            <div className="absolute inset-0 bg-black bg-opacity-50 flex items-center justify-center rounded-full">
+            <div className="absolute inset-0 bg-black/50 flex items-center justify-center rounded-full">
               <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-white"></div>
             </div>
           )}

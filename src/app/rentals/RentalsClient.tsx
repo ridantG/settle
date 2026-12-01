@@ -9,7 +9,7 @@ import EmptyState from '@/components/EmptyState';
 // A new, dedicated card for rental listings
 const RentalCard = ({ rental }: { rental: any }) => (
     <Link href={`/rentals/${rental.id}`} className="block">
-        <div className="bg-white rounded-lg shadow-md overflow-hidden group transition-transform duration-300 hover:scale-105">
+        <div className="bg-white rounded-lg shadow-md overflow-hidden group transition duration-300 hover:-translate-y-1 hover:shadow-xl">
             <img 
                 src={rental.image_urls[0] || 'https://placehold.co/300x200'} 
                 alt={rental.title} 

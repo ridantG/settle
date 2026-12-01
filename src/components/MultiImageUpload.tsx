@@ -79,7 +79,7 @@ export default function MultiImageUpload({ user, bucket, initialImageUrls, onUpl
                 {imageUrls.map((url, index) => (
                     <div key={index} className="relative group rounded-lg overflow-hidden aspect-square">
                         <img src={url} alt={`Uploaded rental image ${index + 1}`} className="w-full h-full object-cover" />
-                        <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-50 transition-all flex items-center justify-center">
+                        <div className="absolute inset-0 bg-black/0 group-hover:bg-black/50 transition-all flex items-center justify-center">
                             <button type="button" onClick={() => handleDelete(url)} className="p-2 bg-red-600 rounded-full opacity-0 group-hover:opacity-100 transition-opacity"><TrashIcon /></button>
                         </div>
                     </div>

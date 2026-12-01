@@ -7,7 +7,7 @@
 import { createClient } from "@/lib/supabase/client";
 import { type User } from "@supabase/supabase-js";
 import { useEffect, useState, useCallback } from "react";
-import toast, { Toaster } from "react-hot-toast";
+import toast from "react-hot-toast";
 import LoggedInHeader from "@/components/LoggedInHeader";
 import EmptyState from "@/components/EmptyState";
 import { useRouter } from "next/navigation";
@@ -273,7 +273,6 @@ export default function ForumPage() {
 
     return (
         <div className="min-h-screen bg-gray-100">
-            <Toaster position="top-center" />
             <LoggedInHeader />
 
             <main className="max-w-4xl mx-auto py-12 px-4">

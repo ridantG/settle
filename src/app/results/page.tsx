@@ -5,7 +5,7 @@
 import { createClient } from "@/lib/supabase/client";
 import { type User } from "@supabase/supabase-js";
 import { useEffect, useState, useCallback } from "react";
-import toast, { Toaster } from "react-hot-toast";
+import toast from "react-hot-toast";
 
 // A simple display card for a potential roommate profile
 const ProfileCard = ({ profile, onLike, onDismiss }: { profile: any, onLike: () => void, onDismiss: () => void }) => (
@@ -98,7 +98,6 @@ export default function ResultsPage() {
 
     return (
         <div className="flex flex-col items-center justify-center min-h-screen bg-gray-100 p-4">
-            <Toaster position="top-center" />
             {currentProfile ? (
                 <ProfileCard 
                     profile={currentProfile}

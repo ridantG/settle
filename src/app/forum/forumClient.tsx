@@ -7,13 +7,13 @@
 import { useState } from 'react';
 import { type PostWithAuthor, type ReplyWithAuthor } from './page';
 import EmptyState from '@/components/EmptyState';
-import toast, { Toaster } from 'react-hot-toast';
+import toast from 'react-hot-toast';
 import { type User } from '@supabase/supabase-js';
 import Timestamp from '@/components/Timestamp'; // <-- IMPORT THE NEW, SAFE COMPONENT
 
 const ConfirmationModal = ({ isOpen, onClose, onConfirm, itemType }: { isOpen: boolean, onClose: () => void, onConfirm: () => void, itemType: string }) => {
     if (!isOpen) return null;
-    return <div className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4"><div className="bg-white rounded-lg shadow-xl p-8 max-w-sm w-full"><h2 className="text-2xl font-bold">Are you sure?</h2><p className="text-gray-600 mt-4">This {itemType} will be permanently deleted.</p><div className="flex justify-end gap-4 mt-8"><button onClick={onClose} className="px-4 py-2 bg-gray-200 rounded-lg">Cancel</button><button onClick={onConfirm} className="px-4 py-2 bg-red-600 text-white rounded-lg">Yes, Delete</button></div></div></div>;
+    return <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4"><div className="bg-white rounded-lg shadow-xl p-8 max-w-sm w-full"><h2 className="text-2xl font-bold">Are you sure?</h2><p className="text-gray-600 mt-4">This {itemType} will be permanently deleted.</p><div className="flex justify-end gap-4 mt-8"><button onClick={onClose} className="px-4 py-2 bg-gray-200 rounded-lg">Cancel</button><button onClick={onConfirm} className="px-4 py-2 bg-red-600 text-white rounded-lg">Yes, Delete</button></div></div></div>;
 };
 
 export default function ForumClient({ initialPosts, currentUser }: { initialPosts: PostWithAuthor[], currentUser: User | null }) {
@@ -94,7 +94,6 @@ export default function ForumClient({ initialPosts, currentUser }: { initialPost
 
     return (
         <div>
-            <Toaster position="top-center" />
             <ConfirmationModal isOpen={deletingPostId !== null} onClose={() => setDeletingPostId(null)} onConfirm={handleDeletePost} itemType="post" />
             <ConfirmationModal isOpen={deletingReplyId !== null} onClose={() => setDeletingReplyId(null)} onConfirm={handleDeleteReply} itemType="reply" />
 

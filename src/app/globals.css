@@ -1,12 +1,41 @@
 @import "tailwindcss";
 
-body {
-  font-family: 'Inter', sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Tailwind v4 no longer sets this; restore it for every clickable control. */
+  button:not(:disabled),
+  [role="button"]:not(:disabled),
+  label[for] {
+    cursor: pointer;
+  }
+
+  /* One consistent keyboard focus style for the whole app. */
+  :focus-visible {
+    outline: 2px solid var(--color-green-500);
+    outline-offset: 2px;
+  }
+
+  input:focus,
+  select:focus,
+  textarea:focus {
+    outline: none;
+    border-color: var(--color-green-500);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-green-500) 25%, transparent);
+  }
+
+  ::selection {
+    background: var(--color-green-200);
+  }
 }
 
-/* Define a reusable fade-in animation for page loads */
 @keyframes fadeIn {
   from { opacity: 0; transform: translateY(10px); }
   to { opacity: 1; transform: translateY(0); }
@@ -16,11 +45,18 @@ body {
   animation: fadeIn 0.5s ease-out forwards;
 }
 
-/* Staggered animation for list items */
 .fade-in-stagger > * {
   --stagger-delay: 100ms;
   opacity: 0;
   transform: translateY(10px);
   animation: fadeIn 0.5s ease-out forwards;
   animation-delay: calc(var(--stagger-index) * var(--stagger-delay));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
