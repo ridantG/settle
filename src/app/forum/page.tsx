@@ -1,27 +1,24 @@
-// File: app/forum/page.tsx
-// FINAL, REDESIGNED VERSION: A single, unified Client Component that handles
-// the new tab-based UI for "All Posts" and "My Posts", with full functionality.
-
 "use client";
 
 import { createClient } from "@/lib/supabase/client";
 import { type User } from "@supabase/supabase-js";
 import { useEffect, useState, useCallback } from "react";
 import toast from "react-hot-toast";
+import { FaRegCommentDots, FaPen, FaTrash } from "react-icons/fa";
 import LoggedInHeader from "@/components/LoggedInHeader";
 import EmptyState from "@/components/EmptyState";
+import Avatar, { photoOf } from "@/components/Avatar";
+import ConfirmModal from "@/components/ConfirmModal";
 import { useRouter } from "next/navigation";
 
-// --- Type Definitions ---
+type Author = { name: string | null; image_url: string | null; avatar_url?: string | null } | null;
+
 type Reply = {
     id: number;
     content: string;
     created_at: string;
     author_id: string;
-    profiles: {
-        name: string | null;
-        image_url: string | null;
-    } | null;
+    profiles: Author;
 };
 
 type Post = {
@@ -30,114 +27,110 @@ type Post = {
     created_at: string;
     updated_at: string;
     author_id: string;
-    profiles: {
-        name: string | null;
-        image_url: string | null;
-    } | null;
+    profiles: Author;
     replies: Reply[];
 };
 
 type ActiveTab = "all" | "my";
 
-// --- EXPORTS NEEDED BY forumClient.tsx ---
-export type PostWithAuthor = Post;
-export type ReplyWithAuthor = Reply;
-
-// --- Reusable Sub-Components ---
-const ConfirmationModal = ({
-    isOpen,
-    onClose,
-    onConfirm,
-    itemType,
-}: {
-    isOpen: boolean;
-    onClose: () => void;
-    onConfirm: () => void;
-    itemType: string;
-}) => {
-    if (!isOpen) return null;
-    return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-            <div className="bg-white rounded-xl shadow-2xl p-6 max-w-sm w-full mx-4">
-                <h3 className="text-lg font-bold text-gray-800">Delete {itemType}?</h3>
-                <p className="mt-2 text-gray-600">This action cannot be undone.</p>
-                <div className="flex justify-end gap-3 mt-6">
-                    <button onClick={onClose} className="px-4 py-2 text-gray-600 font-semibold rounded-lg hover:bg-gray-100">
-                        Cancel
-                    </button>
-                    <button onClick={onConfirm} className="px-4 py-2 bg-red-500 text-white font-semibold rounded-lg hover:bg-red-600">
-                        Delete
-                    </button>
-                </div>
-            </div>
-        </div>
-    );
+const timeAgo = (iso: string) => {
+    const s = Math.floor((Date.now() - new Date(iso).getTime()) / 1000);
+    if (s < 60) return "just now";
+    const units: [number, string][] = [[31536000, "y"], [2592000, "mo"], [86400, "d"], [3600, "h"], [60, "m"]];
+    const [secs, label] = units.find(([u]) => s >= u)!;
+    return `${Math.floor(s / secs)}${label} ago`;
 };
 
 const PostCard = ({
     post,
     currentUser,
-    onAction,
+    onEdit,
+    onDelete,
+    onReply,
 }: {
     post: Post;
     currentUser: User | null;
-    onAction: (action: string, id: number, content?: string) => void;
+    onEdit: () => void;
+    onDelete: () => void;
+    onReply: (content: string) => Promise<boolean>;
 }) => {
+    const [open, setOpen] = useState(false);
+    const [draft, setDraft] = useState("");
+    const [sending, setSending] = useState(false);
+    const replies = [...(post.replies || [])].sort((a, b) => a.created_at.localeCompare(b.created_at));
+
+    const submitReply = async (e: React.FormEvent) => {
+        e.preventDefault();
+        if (!draft.trim()) return;
+        setSending(true);
+        if (await onReply(draft.trim())) setDraft("");
+        setSending(false);
+    };
+
     return (
-        <div className="bg-white p-6 rounded-lg shadow-md">
+        <article className="card p-5 sm:p-6">
             <div className="flex gap-4">
-                <img
-                    src={post.profiles?.image_url || "https://placehold.co/48x48"}
-                    alt={post.profiles?.name || "User"}
-                    className="w-12 h-12 rounded-full object-cover"
-                />
-                <div className="flex-1">
-                    <div className="flex justify-between items-center">
-                        <p className="font-bold text-gray-800">
-                            {post.profiles?.name || "Anonymous"}
-                        </p>
+                <Avatar src={photoOf(post.profiles)} name={post.profiles?.name} className="h-11 w-11 text-sm" />
+                <div className="flex-1 min-w-0">
+                    <div className="flex items-start justify-between gap-3">
+                        <div>
+                            <p className="font-semibold text-gray-900">{post.profiles?.name || "Anonymous"}</p>
+                            <p className="text-xs text-gray-400" title={new Date(post.created_at).toLocaleString()}>{timeAgo(post.created_at)}</p>
+                        </div>
                         {currentUser?.id === post.author_id && (
-                            <div className="flex gap-4 text-sm">
-                                <button
-                                    onClick={() =>
-                                        onAction("edit_post", post.id, post.content)
-                                    }
-                                    className="font-semibold text-blue-600 hover:underline"
-                                >
-                                    Edit
-                                </button>
-                                <button
-                                    onClick={() => onAction("delete_post", post.id)}
-                                    className="font-semibold text-red-600 hover:underline"
-                                >
-                                    Delete
-                                </button>
+                            <div className="flex gap-1">
+                                <button onClick={onEdit} className="p-2 rounded-lg text-gray-400 hover:text-green-700 hover:bg-green-50" aria-label="Edit post"><FaPen className="h-3.5 w-3.5" /></button>
+                                <button onClick={onDelete} className="p-2 rounded-lg text-gray-400 hover:text-red-600 hover:bg-red-50" aria-label="Delete post"><FaTrash className="h-3.5 w-3.5" /></button>
                             </div>
                         )}
                     </div>
 
-                    <p className="mt-2 whitespace-pre-wrap text-gray-700">
-                        {post.content}
-                    </p>
+                    <p className="mt-3 whitespace-pre-wrap text-gray-700 leading-relaxed">{post.content}</p>
 
-                    <div className="flex gap-4 items-center mt-4 text-sm text-gray-500">
-                        <span className="text-xs">
-                            {new Date(post.created_at).toLocaleString()}
-                        </span>
-                        <button
-                            onClick={() => onAction("toggle_replies", post.id)}
-                            className="font-semibold hover:underline"
-                        >
-                            {post.replies.length} Replies
-                        </button>
-                    </div>
+                    <button
+                        onClick={() => setOpen(o => !o)}
+                        aria-expanded={open}
+                        className="mt-4 inline-flex items-center gap-2 text-sm font-medium text-gray-500 hover:text-green-700"
+                    >
+                        <FaRegCommentDots />
+                        {replies.length === 0 ? "Reply" : `${replies.length} ${replies.length === 1 ? "reply" : "replies"}`}
+                    </button>
+
+                    {open && (
+                        <div className="mt-4 space-y-4 border-l-2 border-gray-100 pl-4">
+                            {replies.map(r => (
+                                <div key={r.id} className="flex gap-3">
+                                    <Avatar src={photoOf(r.profiles)} name={r.profiles?.name} className="h-8 w-8 text-xs" />
+                                    <div className="min-w-0 flex-1 rounded-xl bg-gray-50 px-3.5 py-2.5">
+                                        <p className="text-sm">
+                                            <span className="font-semibold text-gray-900">{r.profiles?.name || "Anonymous"}</span>
+                                            <span className="ml-2 text-xs text-gray-400">{timeAgo(r.created_at)}</span>
+                                        </p>
+                                        <p className="mt-0.5 text-sm text-gray-700 whitespace-pre-wrap">{r.content}</p>
+                                    </div>
+                                </div>
+                            ))}
+                            <form onSubmit={submitReply} className="flex gap-2">
+                                <input
+                                    value={draft}
+                                    onChange={e => setDraft(e.target.value)}
+                                    placeholder="Write a reply…"
+                                    aria-label="Write a reply"
+                                    className="input py-2"
+                                    disabled={sending}
+                                />
+                                <button type="submit" disabled={sending || !draft.trim()} className="btn-primary py-2">
+                                    {sending ? "…" : "Reply"}
+                                </button>
+                            </form>
+                        </div>
+                    )}
                 </div>
             </div>
-        </div>
+        </article>
     );
 };
 
-// --- Main Forum Page Component ---
 export default function ForumPage() {
     const supabase = createClient();
     const router = useRouter();
@@ -147,15 +140,12 @@ export default function ForumPage() {
     const [loading, setLoading] = useState(true);
     const [activeTab, setActiveTab] = useState<ActiveTab>("all");
 
-    // State for creating posts
     const [newPostContent, setNewPostContent] = useState("");
     const [isSubmitting, setIsSubmitting] = useState(false);
 
-    // State for editing posts
     const [editingPostId, setEditingPostId] = useState<number | null>(null);
     const [editContent, setEditContent] = useState("");
 
-    // State for delete confirmation
     const [deletePostId, setDeletePostId] = useState<number | null>(null);
 
     const fetchPosts = useCallback(async () => {
@@ -163,9 +153,7 @@ export default function ForumPage() {
 
         let query = supabase
             .from("posts")
-            .select(
-                `*, profiles:author_id(*), replies(*, profiles:author_id(*))`
-            )
+            .select(`*, profiles:author_id(*), replies(*, profiles:author_id(*))`)
             .order("created_at", { ascending: false });
 
         if (activeTab === "my" && currentUser) {
@@ -185,24 +173,15 @@ export default function ForumPage() {
 
     useEffect(() => {
         const getUser = async () => {
-            const {
-                data: { user },
-            } = await supabase.auth.getUser();
-
-            if (user) {
-                setCurrentUser(user);
-            } else {
-                router.push("/login");
-            }
+            const { data: { user } } = await supabase.auth.getUser();
+            if (user) setCurrentUser(user);
+            else router.push("/");
         };
-
         getUser();
     }, [supabase, router]);
 
     useEffect(() => {
-        if (currentUser) {
-            fetchPosts();
-        }
+        if (currentUser) fetchPosts();
     }, [currentUser, activeTab, fetchPosts]);
 
     const handleCreatePost = async (e: React.FormEvent) => {
@@ -210,7 +189,6 @@ export default function ForumPage() {
         if (newPostContent.trim() === "") return;
 
         setIsSubmitting(true);
-
         const response = await fetch("/api/forum/posts", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -224,18 +202,22 @@ export default function ForumPage() {
         } else {
             toast.error("Failed to create post.");
         }
-
         setIsSubmitting(false);
     };
 
-    const handlePostAction = async (action: string, id: number, content?: string) => {
-        if (action === "edit_post") {
-            setEditingPostId(id);
-            setEditContent(content || "");
+    const handleReply = async (postId: number, content: string) => {
+        const response = await fetch(`/api/forum/posts/${postId}/replies`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ content }),
+        });
+        if (!response.ok) {
+            toast.error("Failed to post reply.");
+            return false;
         }
-        if (action === "delete_post") {
-            setDeletePostId(id);
-        }
+        toast.success("Reply posted!");
+        fetchPosts();
+        return true;
     };
 
     const handleEditSubmit = async (postId: number) => {
@@ -259,9 +241,7 @@ export default function ForumPage() {
 
     const handleDeleteConfirm = async () => {
         if (!deletePostId) return;
-        const response = await fetch(`/api/forum/posts/${deletePostId}`, {
-            method: "DELETE",
-        });
+        const response = await fetch(`/api/forum/posts/${deletePostId}`, { method: "DELETE" });
         if (response.ok) {
             toast.success("Post deleted!");
             setDeletePostId(null);
@@ -271,135 +251,90 @@ export default function ForumPage() {
         }
     };
 
+    const tabClass = (tab: ActiveTab) =>
+        `px-4 py-2 rounded-lg text-sm font-semibold transition ${activeTab === tab ? "bg-white text-gray-900 shadow-sm" : "text-gray-500 hover:text-gray-800"}`;
+
     return (
-        <div className="min-h-screen bg-gray-100">
+        <div className="min-h-screen">
             <LoggedInHeader />
 
-            <main className="max-w-4xl mx-auto py-12 px-4">
-                <div className="text-center mb-12">
-                    <h1 className="text-5xl font-extrabold text-gray-900">
-                        Community Forum
-                    </h1>
-                    <p className="mt-4 text-lg text-gray-600">
-                        Connect with the Settle community, ask questions, and share
-                        experiences.
-                    </p>
-                </div>
+            <main className="page-narrow">
+                <span className="eyebrow">Community</span>
+                <h1 className="page-title mt-4">Settle Forum</h1>
+                <p className="page-subtitle">Ask about neighbourhoods, share tips, and meet people moving to your city.</p>
 
-                {/* Create Post */}
-                <div className="bg-white p-6 rounded-lg shadow-md mb-8">
-                    <form onSubmit={handleCreatePost}>
-                        <textarea
-                            value={newPostContent}
-                            onChange={(e) => setNewPostContent(e.target.value)}
-                            className="w-full p-3 bg-gray-50 rounded-lg border border-gray-300"
-                            placeholder="Share your thoughts..."
-                            rows={3}
-                            disabled={isSubmitting}
-                        />
-                        <div className="flex justify-end mt-4">
-                            <button
-                                type="submit"
-                                disabled={isSubmitting}
-                                className="px-6 py-2 bg-green-500 text-white font-semibold rounded-lg disabled:bg-gray-400"
-                            >
-                                {isSubmitting ? "Posting..." : "Post"}
-                            </button>
-                        </div>
-                    </form>
-                </div>
+                {/* Composer */}
+                <form onSubmit={handleCreatePost} className="card mt-8 p-5">
+                    <textarea
+                        value={newPostContent}
+                        onChange={(e) => setNewPostContent(e.target.value)}
+                        className="input resize-none border-0 shadow-none px-0 focus:shadow-none"
+                        placeholder="What's on your mind? Ask a question or share a tip…"
+                        aria-label="New post"
+                        rows={3}
+                        disabled={isSubmitting}
+                    />
+                    <div className="mt-3 pt-3 border-t border-gray-100 flex justify-end">
+                        <button type="submit" disabled={isSubmitting || !newPostContent.trim()} className="btn-primary">
+                            {isSubmitting ? "Posting…" : "Post"}
+                        </button>
+                    </div>
+                </form>
 
                 {/* Tabs */}
-                <div className="mb-8 border-b border-gray-200">
-                    <nav className="-mb-px flex space-x-8" aria-label="Tabs">
-                        <button
-                            onClick={() => setActiveTab("all")}
-                            className={`${
-                                activeTab === "all"
-                                    ? "border-green-500 text-green-600"
-                                    : "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"
-                            } whitespace-nowrap py-4 px-1 border-b-2 font-medium text-lg`}
-                        >
-                            All Posts
-                        </button>
-
-                        <button
-                            onClick={() => setActiveTab("my")}
-                            className={`${
-                                activeTab === "my"
-                                    ? "border-green-500 text-green-600"
-                                    : "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"
-                            } whitespace-nowrap py-4 px-1 border-b-2 font-medium text-lg`}
-                        >
-                            My Posts
-                        </button>
-                    </nav>
+                <div className="mt-8 mb-5 inline-flex rounded-xl bg-gray-100 p-1" role="tablist">
+                    <button role="tab" aria-selected={activeTab === "all"} onClick={() => setActiveTab("all")} className={tabClass("all")}>All posts</button>
+                    <button role="tab" aria-selected={activeTab === "my"} onClick={() => setActiveTab("my")} className={tabClass("my")}>My posts</button>
                 </div>
 
-                {/* Posts List */}
-                <div className="space-y-6">
-                    {loading ? (
-                        <p>Loading posts...</p>
+                <div className="space-y-4">
+                    {loading && posts.length === 0 ? (
+                        [0, 1, 2].map(i => <div key={i} className="card h-36 animate-pulse" />)
                     ) : posts.length > 0 ? (
-                        posts.map((post) => (
-                            <div key={post.id}>
-                                {editingPostId === post.id ? (
-                                    <div className="bg-white p-6 rounded-lg shadow-md">
-                                        <textarea
-                                            value={editContent}
-                                            onChange={(e) => setEditContent(e.target.value)}
-                                            className="w-full p-3 bg-gray-50 rounded-lg border border-gray-300"
-                                            rows={3}
-                                            disabled={isSubmitting}
-                                        />
-                                        <div className="flex justify-end gap-3 mt-4">
-                                            <button
-                                                onClick={() => { setEditingPostId(null); setEditContent(""); }}
-                                                className="px-4 py-2 text-gray-600 font-semibold rounded-lg hover:bg-gray-100"
-                                                disabled={isSubmitting}
-                                            >
-                                                Cancel
-                                            </button>
-                                            <button
-                                                onClick={() => handleEditSubmit(post.id)}
-                                                disabled={isSubmitting}
-                                                className="px-4 py-2 bg-blue-500 text-white font-semibold rounded-lg hover:bg-blue-600 disabled:bg-gray-400"
-                                            >
-                                                {isSubmitting ? "Saving..." : "Save"}
-                                            </button>
-                                        </div>
-                                    </div>
-                                ) : (
-                                    <PostCard
-                                        post={post}
-                                        currentUser={currentUser}
-                                        onAction={handlePostAction}
+                        posts.map((post) =>
+                            editingPostId === post.id ? (
+                                <div key={post.id} className="card p-5">
+                                    <textarea
+                                        value={editContent}
+                                        onChange={(e) => setEditContent(e.target.value)}
+                                        className="input"
+                                        aria-label="Edit post"
+                                        rows={4}
+                                        disabled={isSubmitting}
                                     />
-                                )}
-                            </div>
-                        ))
+                                    <div className="flex justify-end gap-3 mt-4">
+                                        <button onClick={() => { setEditingPostId(null); setEditContent(""); }} className="btn-ghost" disabled={isSubmitting}>Cancel</button>
+                                        <button onClick={() => handleEditSubmit(post.id)} disabled={isSubmitting} className="btn-primary">
+                                            {isSubmitting ? "Saving…" : "Save"}
+                                        </button>
+                                    </div>
+                                </div>
+                            ) : (
+                                <PostCard
+                                    key={post.id}
+                                    post={post}
+                                    currentUser={currentUser}
+                                    onEdit={() => { setEditingPostId(post.id); setEditContent(post.content); }}
+                                    onDelete={() => setDeletePostId(post.id)}
+                                    onReply={(content) => handleReply(post.id, content)}
+                                />
+                            )
+                        )
                     ) : (
                         <EmptyState
-                            title={
-                                activeTab === "all"
-                                    ? "The Forum is Quiet"
-                                    : "You Haven't Posted Yet"
-                            }
-                            message={
-                                activeTab === "all"
-                                    ? "Be the first to start a conversation!"
-                                    : "Share your thoughts with the community to get started."
-                            }
+                            title={activeTab === "all" ? "The forum is quiet" : "You haven't posted yet"}
+                            message={activeTab === "all" ? "Be the first to start a conversation!" : "Share your thoughts with the community to get started."}
                         />
                     )}
                 </div>
 
-                {/* Delete Confirmation Modal */}
-                <ConfirmationModal
+                <ConfirmModal
                     isOpen={deletePostId !== null}
+                    title="Delete this post?"
+                    message="This can't be undone."
+                    confirmText="Delete post"
                     onClose={() => setDeletePostId(null)}
                     onConfirm={handleDeleteConfirm}
-                    itemType="Post"
                 />
             </main>
         </div>

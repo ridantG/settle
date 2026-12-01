@@ -19,7 +19,8 @@ async function fetchRentals(supabase: any, searchParams: any) {
     return data || [];
 }
 
-export default async function RentalsPage({ searchParams }: { searchParams: { [key: string]: string | undefined } }) {
+export default async function RentalsPage({ searchParams: searchParamsPromise }: { searchParams: Promise<{ [key: string]: string | undefined }> }) {
+    const searchParams = await searchParamsPromise;
     const supabase = createClient();
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) redirect('/');
@@ -27,9 +28,9 @@ export default async function RentalsPage({ searchParams }: { searchParams: { [k
     const rentals = await fetchRentals(supabase, searchParams);
     
     return (
-        <div className="min-h-screen bg-gray-100">
+        <div className="min-h-screen">
             <LoggedInHeader />
-            <main className="max-w-7xl mx-auto py-12 px-4">
+            <main className="page">
                 <RentalsClient initialRentals={rentals} />
             </main>
         </div>

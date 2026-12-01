@@ -41,7 +41,7 @@ export default async function DashboardPage() {
     // We do NOT redirect Seekers or Listers automatically anymore.
     // We let them see the menu so they can choose to go to "Forum", "Tiffin", etc.
     return (
-        <div className="min-h-screen bg-white relative flex flex-col">
+        <div className="min-h-screen flex flex-col">
             <LoggedInHeader />
             
             {/* Pass the server-fetched data to the Client Component */}

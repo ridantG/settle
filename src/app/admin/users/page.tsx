@@ -3,6 +3,7 @@
 export const dynamic = 'force-dynamic';
 
 import { createClient } from '@/lib/supabase/server';
+import AdminShell from '@/components/AdminShell';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { redirect } from 'next/navigation';
 import Link from 'next/link';
@@ -31,7 +32,8 @@ async function fetchAllUsers(searchParams: { [key: string]: string | undefined }
     return data;
 }
 
-export default async function UserManagementPage({ searchParams }: { searchParams: { [key: string]: string | undefined } }) {
+export default async function UserManagementPage({ searchParams: searchParamsPromise }: { searchParams: Promise<{ [key: string]: string | undefined }> }) {
+    const searchParams = await searchParamsPromise;
     const supabase = createClient();
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) redirect('/admin/login');
@@ -43,23 +45,11 @@ export default async function UserManagementPage({ searchParams }: { searchParam
     const pageTitle = searchParams.new === 'true' ? "New Users (Last 24h)" : "All Active Users";
 
     return (
-        <div className="min-h-screen bg-gray-100">
-            <header className="bg-white shadow-sm p-4">
-                <div className="max-w-7xl mx-auto flex justify-between items-center">
-                    <h1 className="text-2xl font-bold text-gray-800">Settle Admin</h1>
-                    <Link href="/admin/dashboard" className="text-sm font-semibold text-green-600 hover:underline">
-                        &larr; Back to Dashboard
-                    </Link>
-                </div>
-            </header>
-            
-            <main className="max-w-7xl mx-auto py-8 px-4">
-                <h2 className="text-3xl font-bold mb-6 text-gray-900">{pageTitle}</h2>
-                
-                <div className="bg-white p-6 rounded-lg shadow-md">
+        <AdminShell active="/admin/users" title={pageTitle}>
+                <div className="card overflow-hidden">
                     <div className="overflow-x-auto">
-                        <table className="min-w-full divide-y divide-gray-200">
-                            <thead className="bg-gray-50">
+                        <table className="min-w-full divide-y divide-gray-100">
+                            <thead className="bg-gray-50/80">
                                 <tr>
                                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Name</th>
                                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Email</th>
@@ -69,7 +59,7 @@ export default async function UserManagementPage({ searchParams }: { searchParam
                                     <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
                                 </tr>
                             </thead>
-                            <tbody className="bg-white divide-y divide-gray-200">
+                            <tbody className="bg-white divide-y divide-gray-100">
                                 {allUsers.map((profile: any) => (
                                     <tr key={profile.id}>
                                         <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{profile.name || 'N/A'}</td>
@@ -92,7 +82,6 @@ export default async function UserManagementPage({ searchParams }: { searchParam
                         </table>
                     </div>
                 </div>
-            </main>
-        </div>
+            </AdminShell>
     );
 }

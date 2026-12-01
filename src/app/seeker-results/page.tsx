@@ -63,12 +63,12 @@ export default function SeekerResultsPage() {
     };
 
     return (
-        <div className="min-h-screen bg-gray-50">
+        <div className="min-h-screen">
             <LoggedInHeader />
-            <main className="max-w-screen-xl mx-auto py-12 px-4">
+            <main className="page">
                 <div className="mb-8">
-                    <h1 className="text-3xl font-bold text-gray-900">Rooms For You</h1>
-                    <p className="mt-1 text-gray-500">{loading ? 'Finding your best matches…' : `${profiles.length} places, ranked by compatibility`}</p>
+                    <h1 className="page-title">Rooms For You</h1>
+                    <p className="page-subtitle">{loading ? 'Finding your best matches…' : `${profiles.length} places, ranked by compatibility`}</p>
                 </div>
                 {loading ? <CardSkeletons /> : profiles.length > 0 ? (
                     <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8">

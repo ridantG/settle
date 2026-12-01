@@ -2,6 +2,7 @@
 // The definitive, secure, server-rendered Report Queue page.
 
 import { createAdminClient } from '@/lib/supabase/admin';
+import AdminShell from '@/components/AdminShell';
 import Link from 'next/link';
 
 // This function runs securely on the server using the admin client.
@@ -24,23 +25,11 @@ export default async function ReportQueuePage() {
     const reportedUsers = await fetchReportedUsers();
 
     return (
-        <div className="min-h-screen bg-gray-100">
-            <header className="bg-white shadow-sm p-4">
-                <div className="max-w-7xl mx-auto flex justify-between items-center">
-                    <h1 className="text-2xl font-bold text-gray-800">Settle Admin</h1>
-                    <Link href="/admin/dashboard" className="text-sm font-semibold text-green-600 hover:underline">
-                        &larr; Back to Dashboard
-                    </Link>
-                </div>
-            </header>
-            
-            <main className="max-w-7xl mx-auto py-8 px-4">
-                <h2 className="text-3xl font-bold mb-6 text-gray-900">User Report Queue</h2>
-                
-                <div className="bg-white p-6 rounded-lg shadow-md">
+        <AdminShell active="/admin/reports" title="Report queue" subtitle="Users flagged by the community, most reported first.">
+                <div className="card overflow-hidden">
                     <div className="overflow-x-auto">
-                        <table className="min-w-full divide-y divide-gray-200">
-                            <thead className="bg-gray-50">
+                        <table className="min-w-full divide-y divide-gray-100">
+                            <thead className="bg-gray-50/80">
                                 <tr>
                                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">User Name</th>
                                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Email</th>
@@ -49,7 +38,7 @@ export default async function ReportQueuePage() {
                                     <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
                                 </tr>
                             </thead>
-                            <tbody className="bg-white divide-y divide-gray-200">
+                            <tbody className="bg-white divide-y divide-gray-100">
                                 {reportedUsers.length > 0 ? (
                                     reportedUsers.map((reportedUser: any) => (
                                         <tr key={reportedUser.id}>
@@ -86,7 +75,6 @@ export default async function ReportQueuePage() {
                         </table>
                     </div>
                 </div>
-            </main>
-        </div>
+            </AdminShell>
     );
 }

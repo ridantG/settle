@@ -3,9 +3,9 @@
 export const dynamic = 'force-dynamic';
 
 import { createClient } from '@/lib/supabase/server';
+import AdminShell from '@/components/AdminShell';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { redirect } from 'next/navigation';
-import Link from 'next/link';
 import DashboardClient from './DashboardClient'; // The interactive client component
 
 async function getDashboardData() {
@@ -69,20 +69,9 @@ export default async function AdminDashboardPage() {
     const dashboardData = await getDashboardData();
 
     return (
-        <div className="min-h-screen bg-gray-100">
-            <header className="bg-white shadow-sm p-4">
-                <div className="max-w-7xl mx-auto flex justify-between items-center">
-                    <h1 className="text-2xl font-bold text-gray-800">Settle Admin</h1>
-                    {/* In a real app, you'd have an admin-specific logout */}
-                    <Link href="/" className="text-sm font-semibold text-green-600 hover:underline">
-                        View Main Site
-                    </Link>
-                </div>
-            </header>
-            <main className="max-w-7xl mx-auto py-8 px-4">
+        <AdminShell active="/admin/dashboard" title="Overview" subtitle="Platform health at a glance.">
                 {/* We pass the fetched data to the Client Component for interaction */}
                 <DashboardClient dashboardData={dashboardData} />
-            </main>
-        </div>
+            </AdminShell>
     );
 }

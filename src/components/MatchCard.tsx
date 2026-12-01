@@ -6,6 +6,7 @@ import {
     FaMapMarkerAlt, FaBriefcase, FaUtensils, FaSmoking, FaWineGlassAlt, FaPaw,
     FaChevronRight, FaHeart, FaTimes, FaRupeeSign,
 } from 'react-icons/fa';
+import Avatar, { photoOf } from './Avatar';
 
 // Profiles carry both the onboarding fields (bio, avatar_url, smoking_habit...) and
 // older legacy columns (description, image_url, smokes...). Everything is optional.
@@ -54,7 +55,7 @@ export function normalize(p: MatchProfile) {
     const workplace = p.employer_college || p.organization;
     return {
         name: p.name || 'Settle member',
-        photo: p.avatar_url || p.image_url || null,
+        photo: photoOf(p),
         about: p.bio || p.description || null,
         work: [occupation, workplace].filter(Boolean).join(' · ') || null,
         city: p.city || p.preferences?.city || null,
@@ -62,25 +63,12 @@ export function normalize(p: MatchProfile) {
         flatPhotos: p.flat_image_urls?.filter(Boolean) ?? [],
         score: typeof p.compatibility_score === 'number' ? Math.round(p.compatibility_score) : null,
         lifestyle: [
-            { Icon: FaUtensils, label: p.dietary_preference || p.diet },
-            { Icon: FaSmoking, label: p.smoking_habit || fromBool(p.smokes, 'Smoker', 'Non-smoker') },
-            { Icon: FaWineGlassAlt, label: p.drinking_habit || fromBool(p.drinks, 'Drinks', 'Non-drinker') },
-            { Icon: FaPaw, label: p.pets_description || fromBool(p.has_pets, 'Has pets', 'No pets') },
-        ].filter((item): item is { Icon: typeof FaUtensils; label: string } => Boolean(item.label)),
+            { Icon: FaUtensils, title: 'Diet', label: p.dietary_preference || p.diet },
+            { Icon: FaSmoking, title: 'Smoking', label: p.smoking_habit || fromBool(p.smokes, 'Smoker', 'Non-smoker') },
+            { Icon: FaWineGlassAlt, title: 'Drinking', label: p.drinking_habit || fromBool(p.drinks, 'Drinks', 'Non-drinker') },
+            { Icon: FaPaw, title: 'Pets', label: p.pets_description || fromBool(p.has_pets, 'Has pets', 'No pets') },
+        ].filter((item): item is { Icon: typeof FaUtensils; title: string; label: string } => Boolean(item.label)),
     };
-}
-
-const initials = (name: string) =>
-    name.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]!.toUpperCase()).join('');
-
-function Avatar({ src, name, className }: { src: string | null; name: string; className: string }) {
-    return src ? (
-        <img src={src} alt={name} className={`${className} object-cover`} />
-    ) : (
-        <div className={`${className} flex items-center justify-center bg-green-100 text-green-700 font-bold`} aria-label={name}>
-            {initials(name)}
-        </div>
-    );
 }
 
 function ScoreBadge({ score }: { score: number }) {

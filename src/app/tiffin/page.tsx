@@ -1,41 +1,39 @@
-// File: app/tiffin/page.tsx
-// CORRECTED: The duplicate <Footer /> component has been removed.
-
 import LoggedInHeader from '@/components/LoggedInHeader';
-// The Footer import is no longer needed here.
+import Link from 'next/link';
+import { FaLeaf, FaTruck, FaUtensils } from 'react-icons/fa';
 
-const TiffinPageIcon = () => (
-    <svg xmlns="http://www.w3.org/2000/svg" className="mx-auto h-24 w-24 text-green-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4" />
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 4V2" />
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M8 4V2.5" />
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M16 4V2.5" />
-    </svg>
-);
+const PERKS = [
+    { Icon: FaUtensils, title: 'Home-cooked', text: 'Real home-style food, not takeaway.' },
+    { Icon: FaLeaf, title: 'Healthy', text: 'Wholesome meals you can eat every day.' },
+    { Icon: FaTruck, title: 'To your doorstep', text: 'Delivered right to where you live.' },
+];
 
 export default function TiffinServicePage() {
     return (
-        // The main div no longer needs flex-col, as the layout handles it.
-        <div className="bg-gray-50">
+        <div className="min-h-screen">
             <LoggedInHeader />
-            <main className="flex items-center justify-center py-24">
-                <div className="text-center bg-white p-12 rounded-2xl shadow-2xl max-w-2xl mx-auto">
-                    <TiffinPageIcon />
-                    <h1 className="mt-8 text-5xl font-extrabold text-gray-900">
-                        <span className="text-green-600">Settle</span> Tiffin Service
-                    </h1>
-                    <p className="mt-4 text-2xl font-semibold text-gray-700">
-                        Coming Soon!
+            <main className="page">
+                <section className="relative overflow-hidden rounded-3xl bg-linear-to-br from-green-600 to-emerald-500 px-6 py-16 sm:px-12 sm:py-20 text-center text-white">
+                    <div className="absolute -top-20 -right-20 h-72 w-72 rounded-full bg-white/10 blur-2xl" />
+                    <div className="absolute -bottom-24 -left-16 h-72 w-72 rounded-full bg-black/10 blur-2xl" />
+                    <span className="relative inline-flex rounded-full bg-white/20 px-3 py-1 text-xs font-bold uppercase tracking-widest">Coming soon</span>
+                    <h1 className="relative mt-5 font-display text-4xl sm:text-5xl font-extrabold tracking-tight">Settle Tiffin Service</h1>
+                    <p className="relative mt-4 max-w-xl mx-auto text-lg text-green-50">
+                        Delicious, home-cooked meals delivered right to your doorstep. The perfect way to truly <em>settle</em> in without the hassle of cooking.
                     </p>
-                    <p className="mt-6 text-lg text-gray-500 max-w-lg mx-auto">
-                        Delicious, home-cooked meals delivered right to your doorstep. The perfect way to truly <span className="italic">settle</span> in without the hassle of cooking.
-                    </p>
-                    <p className="mt-4 font-semibold text-gray-600">
-                        Stay connected for updates!
-                    </p>
-                </div>
+                    <Link href="/dashboard" className="relative mt-8 inline-flex btn bg-white text-green-700 hover:bg-green-50 btn-lg">Back to dashboard</Link>
+                </section>
+
+                <section className="mt-10 grid grid-cols-1 sm:grid-cols-3 gap-5">
+                    {PERKS.map(({ Icon, title, text }) => (
+                        <div key={title} className="card p-6">
+                            <div className="h-11 w-11 rounded-xl bg-green-50 text-green-700 flex items-center justify-center"><Icon /></div>
+                            <h2 className="mt-4 font-semibold text-gray-900">{title}</h2>
+                            <p className="mt-1 text-sm text-gray-500">{text}</p>
+                        </div>
+                    ))}
+                </section>
             </main>
-            {/* The duplicate <Footer /> is now removed from this page. */}
         </div>
     );
 }

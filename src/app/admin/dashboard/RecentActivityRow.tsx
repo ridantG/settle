@@ -34,12 +34,12 @@ export default function RecentActivityRow({ activity }: { activity: any }) {
                 )}
             </td>
             <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                {activity.role || 'N/A'}
+                <span className="capitalize">{activity.role || ''}</span>
             </td>
             <td className="px-6 py-4 whitespace-nowrap text-sm text-right">
                 <Link
                     href={`/admin/users/${activity.id}`}
-                    className="text-blue-600 hover:underline"
+                    className="font-medium text-green-700 hover:text-green-900"
                 >
                     View Profile
                 </Link>

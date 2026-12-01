@@ -5,6 +5,8 @@
 
 import { useState } from 'react';
 import toast from 'react-hot-toast';
+import ConfirmModal from '@/components/ConfirmModal';
+import Avatar, { photoOf } from '@/components/Avatar';
 import { useRouter } from 'next/navigation';
 import { type Profile } from '@/lib/schemas'; // <-- THE FIX: Import the single source of truth
 
@@ -70,24 +72,20 @@ export default function UserDetailClient({ profile: initialProfile }: { profile:
     return (
         <>
             
-            {showBanModal && (
-                 <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-                    <div className="bg-white rounded-lg shadow-xl p-8 max-w-sm w-full">
-                        <h2 className="text-2xl font-bold text-red-600">Ban User?</h2>
-                        <p className="text-gray-600 mt-4">Are you sure you want to permanently ban and delete <span className="font-bold">{profile.name}</span>? This action is irreversible.</p>
-                        <div className="flex justify-end gap-4 mt-8">
-                            <button onClick={() => setShowBanModal(false)} className="px-4 py-2 bg-gray-200 rounded-lg font-semibold">Cancel</button>
-                            <button onClick={handleBanUser} className="px-4 py-2 bg-red-600 text-white font-semibold rounded-lg">Yes, Ban User</button>
-                        </div>
-                    </div>
-                </div>
-            )}
+            <ConfirmModal
+                isOpen={showBanModal}
+                title={`Ban ${profile.name || 'this user'}?`}
+                message="Their account and data will be permanently deleted. This action is irreversible."
+                confirmText="Ban user"
+                onClose={() => setShowBanModal(false)}
+                onConfirm={handleBanUser}
+            />
 
-            <div className="bg-white p-8 rounded-lg shadow-md">
+            <div className="card p-6 sm:p-8">
                 <div className="flex flex-col sm:flex-row justify-between items-start gap-4">
                     <div>
-                        <h2 className="text-3xl font-bold text-gray-900">{profile.name || 'Unnamed User'}</h2>
-                        <p className="text-gray-500">{profile.email}</p>
+                        <div className="flex items-center gap-4"><Avatar src={photoOf(profile)} name={profile.name} className="h-14 w-14 text-lg" /><div><h2 className="text-2xl font-bold text-gray-900">{profile.name || 'Unnamed user'}</h2>
+                        <p className="text-gray-500">{profile.email}</p></div></div>
                         <div className="flex items-center gap-2 mt-2">
                             <span className={`inline-block px-3 py-1 text-xs font-semibold rounded-full ${profile.is_suspended ? 'bg-gray-200 text-gray-800' : 'bg-green-100 text-green-800'}`}>{profile.is_suspended ? 'Suspended' : 'Active'}</span>
                             {/* THE FIX IS HERE: We use '?? 0' as a fallback, which satisfies TypeScript. */}
@@ -95,32 +93,32 @@ export default function UserDetailClient({ profile: initialProfile }: { profile:
                         </div>
                     </div>
                     <div className="flex gap-2 shrink-0 w-full sm:w-auto">
-                        <button onClick={handleResetFlags} disabled={isSaving} className="flex-1 sm:grow-0 px-4 py-2 bg-yellow-500 text-white font-semibold rounded-lg text-sm disabled:opacity-50">Reset Flags</button>
+                        <button onClick={handleResetFlags} disabled={isSaving} className="btn-secondary flex-1 sm:flex-none">Reset Flags</button>
                         {profile.is_suspended ? (
-                            <button onClick={() => handleSuspend(false)} disabled={isSaving} className="flex-1 sm:grow-0 px-4 py-2 bg-blue-500 text-white font-semibold rounded-lg text-sm disabled:opacity-50">Un-Suspend</button>
+                            <button onClick={() => handleSuspend(false)} disabled={isSaving} className="btn-primary flex-1 sm:flex-none">Un-Suspend</button>
                         ) : (
-                            <button onClick={() => handleSuspend(true)} disabled={isSaving} className="flex-1 sm:grow-0 px-4 py-2 bg-gray-600 text-white font-semibold rounded-lg text-sm disabled:opacity-50">Suspend</button>
+                            <button onClick={() => handleSuspend(true)} disabled={isSaving} className="btn bg-gray-800 text-white hover:bg-gray-900 flex-1 sm:flex-none">Suspend</button>
                         )}
-                        <button onClick={() => setShowBanModal(true)} disabled={isSaving} className="flex-1 sm:grow-0 px-4 py-2 bg-red-600 text-white font-semibold rounded-lg text-sm disabled:opacity-50">Ban User</button>
+                        <button onClick={() => setShowBanModal(true)} disabled={isSaving} className="btn-danger flex-1 sm:flex-none">Ban User</button>
                     </div>
                 </div>
                 
-                <div className="mt-6 border-t pt-6">
-                    <h3 className="text-xl font-semibold mb-4 text-gray-800">Profile Details</h3>
+                <div className="mt-8 border-t border-gray-100 pt-6">
+                    <h3 className="text-sm font-bold uppercase tracking-widest text-gray-400 mb-4">Profile details</h3>
                     <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 text-sm">
-                        <p><strong className="block text-gray-500">Role:</strong> {profile.role || 'N/A'}</p>
-                        <p><strong className="block text-gray-500">City:</strong> {profile.city || 'N/A'}</p>
-                        <p><strong className="block text-gray-500">Age:</strong> {profile.age || 'N/A'}</p>
-                        <p><strong className="block text-gray-500">Gender:</strong> {profile.gender || 'N/A'}</p>
-                        <p><strong className="block text-gray-500">Status:</strong> {profile.status || 'N/A'}</p>
-                        <p><strong className="block text-gray-500">Organization:</strong> {profile.organization || 'N/A'}</p>
+                        <p><strong className="block text-xs font-medium text-gray-500 mb-0.5">Role:</strong> {profile.role || 'N/A'}</p>
+                        <p><strong className="block text-xs font-medium text-gray-500 mb-0.5">City:</strong> {profile.city || 'N/A'}</p>
+                        <p><strong className="block text-xs font-medium text-gray-500 mb-0.5">Age:</strong> {profile.age || 'N/A'}</p>
+                        <p><strong className="block text-xs font-medium text-gray-500 mb-0.5">Gender:</strong> {profile.gender || 'N/A'}</p>
+                        <p><strong className="block text-xs font-medium text-gray-500 mb-0.5">Occupation:</strong> {profile.occupation || profile.status || 'N/A'}</p>
+                        <p><strong className="block text-xs font-medium text-gray-500 mb-0.5">College / company:</strong> {profile.employer_college || profile.organization || 'N/A'}</p>
                     </div>
                 </div>
 
-                {profile.description && (
-                    <div className="mt-6 border-t pt-6">
-                        <h3 className="text-xl font-semibold mb-2 text-gray-800">User Description</h3>
-                        <p className="text-gray-600 whitespace-pre-wrap">{profile.description}</p>
+                {(profile.bio || profile.description) && (
+                    <div className="mt-8 border-t border-gray-100 pt-6">
+                        <h3 className="text-sm font-bold uppercase tracking-widest text-gray-400 mb-2">Bio</h3>
+                        <p className="text-gray-600 whitespace-pre-wrap">{profile.bio || profile.description}</p>
                     </div>
                 )}
             </div>

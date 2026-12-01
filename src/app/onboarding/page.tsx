@@ -10,6 +10,7 @@ import { useForm, SubmitHandler } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import toast from 'react-hot-toast';
+import LoggedInHeader from '@/components/LoggedInHeader';
 
 // --- Zod Schema ---
 const onboardingSchema = z.object({
@@ -136,133 +137,140 @@ function OnboardingContent() {
     }
   };
 
-  if (loading) return <div className="min-h-screen flex items-center justify-center">Loading...</div>;
+  if (loading) return <div className="min-h-screen flex items-center justify-center"><div className="h-10 w-10 rounded-full border-4 border-green-200 border-t-green-600 animate-spin" aria-label="Loading" /></div>;
 
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col justify-center py-12 sm:px-6 lg:px-8">
-      <div className="sm:mx-auto sm:w-full sm:max-w-md">
-        <h2 className="mt-6 text-center text-3xl font-extrabold text-gray-900">Tell us about yourself</h2>
-        <p className="mt-2 text-center text-gray-600">These details help us find your perfect match.</p>
-      </div>
+    <div className="min-h-screen">
+      <LoggedInHeader />
+      <div className="page-narrow">
+        <div className="text-center">
+          <span className="eyebrow">Takes about 2 minutes</span>
+          <h1 className="page-title mt-4">Tell us about yourself</h1>
+          <p className="page-subtitle">These details power your compatibility score, so the more honest you are, the better your matches.</p>
+        </div>
 
-      <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-xl">
-        <div className="bg-white py-8 px-8 shadow rounded-lg">
-          <form className="space-y-6" onSubmit={handleSubmit(onSubmit)}>
+      <div className="mt-10">
+        <div className="card p-6 sm:p-10">
+          <form className="space-y-8" onSubmit={handleSubmit(onSubmit)}>
             
             {/* --- Section 1: Basic Info --- */}
             <div className="space-y-4">
-                <h3 className="text-lg font-medium text-gray-900 border-b pb-2">Basic Details</h3>
+                <h3 className="text-xs font-bold uppercase tracking-widest text-green-700">Basic Details</h3>
                 
                 {/* Photo */}
-                <div className="flex items-center space-x-4">
-                    <div className="h-16 w-16 rounded-full overflow-hidden bg-gray-200">
-                        {avatarPreview ? <img src={avatarPreview} className="h-full w-full object-cover" /> : <div className="h-full w-full flex items-center justify-center text-gray-400">?</div>}
+                <div className="flex items-center gap-5">
+                    <div className="h-20 w-20 rounded-full overflow-hidden bg-green-50 ring-4 ring-green-100 flex items-center justify-center text-green-600 text-2xl font-bold">
+                        {avatarPreview ? <img src={avatarPreview} alt="Your profile photo" className="h-full w-full object-cover" /> : '+'}
                     </div>
-                    <label className="cursor-pointer bg-white py-2 px-3 border border-gray-300 rounded-md shadow-sm text-sm font-medium hover:bg-gray-50">
-                        {uploading ? '...' : 'Upload Photo'}
+                    <div>
+                    <label className="btn-secondary">
+                        {uploading ? 'Uploading…' : avatarPreview ? 'Change photo' : 'Upload photo'}
                         <input type="file" className="hidden" accept="image/*" onChange={handleImageUpload} disabled={uploading} />
                     </label>
+                    <p className="mt-2 text-xs text-gray-500">A clear, friendly photo helps people recognise you.</p>
+                    </div>
                 </div>
 
                 <div className="grid grid-cols-2 gap-4">
                     <div>
-                        <label className="block text-sm font-medium text-gray-700">Age</label>
-                        <input type="number" {...register('age')} className="mt-1 block w-full border border-gray-300 rounded-md p-2" />
-                        {errors.age && <p className="text-red-500 text-xs mt-1">{errors.age.message}</p>}
+                        <label className="label">Age</label>
+                        <input type="number" {...register('age')} className="input" />
+                        {errors.age && <p className="field-error">{errors.age.message}</p>}
                     </div>
                     <div>
-                        <label className="block text-sm font-medium text-gray-700">Gender</label>
-                        <select {...register('gender')} className="mt-1 block w-full border border-gray-300 rounded-md p-2">
+                        <label className="label">Gender</label>
+                        <select {...register('gender')} className="input">
                             <option value="">Select...</option>
                             <option value="Male">Male</option>
                             <option value="Female">Female</option>
                             <option value="Non-binary">Non-binary</option>
                         </select>
-                        {errors.gender && <p className="text-red-500 text-xs mt-1">{errors.gender.message}</p>}
+                        {errors.gender && <p className="field-error">{errors.gender.message}</p>}
                     </div>
                 </div>
                 <div>
-                    <label className="block text-sm font-medium text-gray-700">Current City</label>
-                    <input type="text" {...register('city')} className="mt-1 block w-full border border-gray-300 rounded-md p-2" placeholder="e.g. Mumbai" />
-                    {errors.city && <p className="text-red-500 text-xs mt-1">{errors.city.message}</p>}
+                    <label className="label">Current City</label>
+                    <input type="text" {...register('city')} className="input" placeholder="e.g. Mumbai" />
+                    {errors.city && <p className="field-error">{errors.city.message}</p>}
                 </div>
             </div>
 
             {/* --- Section 2: Work & Education --- */}
-            <div className="space-y-4 pt-4">
-                <h3 className="text-lg font-medium text-gray-900 border-b pb-2">Work & Education</h3>
+            <div className="space-y-4 pt-8 border-t border-gray-100">
+                <h3 className="text-xs font-bold uppercase tracking-widest text-green-700">Work & Education</h3>
                 <div>
-                    <label className="block text-sm font-medium text-gray-700">Occupation Status</label>
-                    <select {...register('occupation')} className="mt-1 block w-full border border-gray-300 rounded-md p-2">
+                    <label className="label">Occupation Status</label>
+                    <select {...register('occupation')} className="input">
                         <option value="">Select...</option>
                         <option value="Student">Student</option>
                         <option value="Working Professional">Working Professional</option>
                         <option value="Other">Other</option>
                     </select>
-                    {errors.occupation && <p className="text-red-500 text-xs mt-1">{errors.occupation.message}</p>}
+                    {errors.occupation && <p className="field-error">{errors.occupation.message}</p>}
                 </div>
                 <div>
-                    <label className="block text-sm font-medium text-gray-700">College or Company Name</label>
-                    <input type="text" {...register('employer_college')} className="mt-1 block w-full border border-gray-300 rounded-md p-2" placeholder="e.g. IIT Delhi or Google" />
-                    {errors.employer_college && <p className="text-red-500 text-xs mt-1">{errors.employer_college.message}</p>}
+                    <label className="label">College or Company Name</label>
+                    <input type="text" {...register('employer_college')} className="input" placeholder="e.g. IIT Delhi or Google" />
+                    {errors.employer_college && <p className="field-error">{errors.employer_college.message}</p>}
                 </div>
             </div>
 
             {/* --- Section 3: Lifestyle --- */}
-            <div className="space-y-4 pt-4">
-                <h3 className="text-lg font-medium text-gray-900 border-b pb-2">Lifestyle Habits</h3>
+            <div className="space-y-4 pt-8 border-t border-gray-100">
+                <h3 className="text-xs font-bold uppercase tracking-widest text-green-700">Lifestyle Habits</h3>
                 
                 <div className="grid grid-cols-2 gap-4">
                     <div>
-                        <label className="block text-sm font-medium text-gray-700">Smoking</label>
-                        <select {...register('smoking_habit')} className="mt-1 block w-full border border-gray-300 rounded-md p-2">
+                        <label className="label">Smoking</label>
+                        <select {...register('smoking_habit')} className="input">
                             <option value="">Select...</option>
                             <option value="Non-smoker">Non-smoker</option>
                             <option value="Smoker">Smoker</option>
                             <option value="Social smoker">Social smoker</option>
                         </select>
-                        {errors.smoking_habit && <p className="text-red-500 text-xs mt-1">{errors.smoking_habit.message}</p>}
+                        {errors.smoking_habit && <p className="field-error">{errors.smoking_habit.message}</p>}
                     </div>
                     <div>
-                        <label className="block text-sm font-medium text-gray-700">Drinking</label>
-                        <select {...register('drinking_habit')} className="mt-1 block w-full border border-gray-300 rounded-md p-2">
+                        <label className="label">Drinking</label>
+                        <select {...register('drinking_habit')} className="input">
                             <option value="">Select...</option>
                             <option value="Non-drinker">Non-drinker</option>
                             <option value="Social drinker">Social drinker</option>
                             <option value="Regular drinker">Regular drinker</option>
                         </select>
-                        {errors.drinking_habit && <p className="text-red-500 text-xs mt-1">{errors.drinking_habit.message}</p>}
+                        {errors.drinking_habit && <p className="field-error">{errors.drinking_habit.message}</p>}
                     </div>
                 </div>
 
                 <div>
-                    <label className="block text-sm font-medium text-gray-700">Dietary Preference</label>
-                    <select {...register('dietary_preference')} className="mt-1 block w-full border border-gray-300 rounded-md p-2">
+                    <label className="label">Dietary Preference</label>
+                    <select {...register('dietary_preference')} className="input">
                         <option value="">Select...</option>
                         <option value="Vegetarian">Vegetarian</option>
                         <option value="Non-vegetarian">Non-vegetarian</option>
                         <option value="Eggetarian">Eggetarian</option>
                         <option value="Vegan">Vegan</option>
                     </select>
-                    {errors.dietary_preference && <p className="text-red-500 text-xs mt-1">{errors.dietary_preference.message}</p>}
+                    {errors.dietary_preference && <p className="field-error">{errors.dietary_preference.message}</p>}
                 </div>
 
                 <div>
-                    <label className="block text-sm font-medium text-gray-700">Do you have pets? (Optional)</label>
-                    <input type="text" {...register('pets_description')} className="mt-1 block w-full border border-gray-300 rounded-md p-2" placeholder="e.g. Yes, a golden retriever named Max" />
+                    <label className="label">Do you have pets? (Optional)</label>
+                    <input type="text" {...register('pets_description')} className="input" placeholder="e.g. Yes, a golden retriever named Max" />
                 </div>
 
                 <div>
-                    <label className="block text-sm font-medium text-gray-700">Bio (Optional)</label>
-                    <textarea rows={3} {...register('bio')} className="mt-1 block w-full border border-gray-300 rounded-md p-2" placeholder="Tell us a bit more about you..." />
+                    <label className="label">Bio (Optional)</label>
+                    <textarea rows={3} {...register('bio')} className="input" placeholder="Tell us a bit more about you..." />
                 </div>
             </div>
 
-            <button type="submit" disabled={loading || uploading} className="w-full flex justify-center py-3 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 disabled:opacity-50 transition-colors">
-              {loading ? 'Saving...' : 'Complete Profile'}
+            <button type="submit" disabled={loading || uploading} className="btn-primary btn-lg w-full">
+              {loading ? 'Saving…' : 'Save profile & continue'}
             </button>
           </form>
         </div>
+      </div>
       </div>
     </div>
   );

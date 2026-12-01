@@ -65,21 +65,22 @@ export default function CreateRentalPage() {
         }
     };
 
-    if (!user) return <p>Loading...</p>;
+    if (!user) return <div className="min-h-screen flex items-center justify-center"><div className="h-10 w-10 rounded-full border-4 border-green-200 border-t-green-600 animate-spin" aria-label="Loading" /></div>;
 
     return (
-        <div className="min-h-screen bg-gray-100">
+        <div className="min-h-screen">
             <LoggedInHeader />
-            <main className="max-w-2xl mx-auto py-12 px-4">
-                <h1 className="text-4xl font-bold text-gray-800 mb-8">Create a New Listing</h1>
-                <form onSubmit={handleSubmit(onSubmit)} className="bg-white p-8 rounded-lg shadow-md space-y-6">
+            <main className="page-narrow max-w-2xl">
+                <h1 className="page-title">Post a rental</h1>
+                <p className="page-subtitle">List furniture, electronics or anything else you'd like to rent out.</p>
+                <form onSubmit={handleSubmit(onSubmit)} className="card mt-8 p-6 sm:p-8 space-y-6">
                     <div>
-                        <label htmlFor="title" className="block text-sm font-medium">Title</label>
-                        <input {...register("title")} id="title" className="mt-1 w-full p-2 border rounded-md" placeholder="e.g., Gently Used Study Table" />
+                        <label htmlFor="title" className="label">Title</label>
+                        <input {...register("title")} id="title" className="input" placeholder="e.g., Gently Used Study Table" />
                     </div>
                     <div>
-                        <label htmlFor="category" className="block text-sm font-medium">Category</label>
-                        <select {...register("category")} id="category" defaultValue="" className="mt-1 w-full p-2 border rounded-md bg-white">
+                        <label htmlFor="category" className="label">Category</label>
+                        <select {...register("category")} id="category" defaultValue="" className="input">
                             <option value="" disabled>Select a category...</option>
                             <option value="furniture">Furniture</option>
                             <option value="electronics">Electronics</option>
@@ -87,22 +88,22 @@ export default function CreateRentalPage() {
                             <option value="other">Other</option>
                         </select>
                     </div>
-                    <div className="flex gap-4">
-                        <div className="flex-1">
-                            <label htmlFor="price" className="block text-sm font-medium">Price (per month)</label>
-                            <input {...register("price")} id="price" type="number" className="mt-1 w-full p-2 border rounded-md" placeholder="1000" />
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label htmlFor="price" className="label">Price per month (₹)</label>
+                            <input {...register("price")} id="price" type="number" className="input" placeholder="1000" />
                         </div>
-                        <div className="flex-1">
-                            <label htmlFor="city" className="block text-sm font-medium">City</label>
-                            <input {...register("city")} id="city" className="mt-1 w-full p-2 border rounded-md" placeholder="e.g., Bhopal" />
+                        <div>
+                            <label htmlFor="city" className="label">City</label>
+                            <input {...register("city")} id="city" className="input" placeholder="e.g., Bhopal" />
                         </div>
                     </div>
                     <div>
-                        <label htmlFor="description" className="block text-sm font-medium">Description</label>
-                        <textarea {...register("description")} id="description" rows={4} className="mt-1 w-full p-2 border rounded-md" placeholder="Describe your item..."></textarea>
+                        <label htmlFor="description" className="label">Description</label>
+                        <textarea {...register("description")} id="description" rows={4} className="input" placeholder="Describe your item..."></textarea>
                     </div>
                     <div>
-                        <label className="block text-sm font-medium">Upload Photos</label>
+                        <label className="label">Photos <span className="font-normal text-gray-400">(up to 6)</span></label>
                         <Controller name="image_urls" control={control} render={({ field }) => (
                             <MultiImageUpload 
                                 user={user} 
@@ -113,8 +114,8 @@ export default function CreateRentalPage() {
                         )} />
                     </div>
                     <div>
-                        <button type="submit" disabled={isSubmitting} className="w-full bg-green-500 text-white font-bold py-3 px-6 rounded-lg text-lg disabled:bg-gray-400">
-                            {isSubmitting ? 'Posting...' : 'Post Your Listing'}
+                        <button type="submit" disabled={isSubmitting} className="btn-primary btn-lg w-full">
+                            {isSubmitting ? 'Posting…' : 'Publish listing'}
                         </button>
                     </div>
                 </form>

@@ -6,9 +6,9 @@ import LoggedInHeader from '@/components/LoggedInHeader';
 import ChatUI from './ChatUI';
 import { notFound, redirect } from 'next/navigation';
 
-export type MessageWithAuthor = { id: number; content: string; created_at: string; sender_id: string; profiles: { name: string | null; image_url: string | null; } | null; };
+export type MessageWithAuthor = { id: number; content: string; created_at: string; sender_id: string; profiles: { name: string | null; image_url: string | null; avatar_url?: string | null; } | null; };
 // This type now includes the other user's id and role.
-export type OtherUser = { id: string; name: string | null; image_url: string | null; role: 'seeker' | 'lister' | null; };
+export type OtherUser = { id: string; name: string | null; image_url: string | null; avatar_url?: string | null; role: 'seeker' | 'lister' | null; };
 
 async function fetchChatData(matchId: string, currentUserId: string) {
     const supabase = createClient();
@@ -20,7 +20,7 @@ async function fetchChatData(matchId: string, currentUserId: string) {
     // THE FIX IS HERE: We now select 'id' and 'role' in addition to name and image_url.
     const [messagesPromise, otherUserPromise] = await Promise.all([
         supabase.from('messages').select('*, profiles:sender_id(*)').eq('match_id', matchId).order('created_at', { ascending: true }),
-        supabase.from('profiles').select('id, name, image_url, role').eq('id', otherUserId).single()
+        supabase.from('profiles').select('id, name, image_url, avatar_url, role').eq('id', otherUserId).single()
     ]);
 
     if (messagesPromise.error || otherUserPromise.error) return null;
@@ -31,16 +31,17 @@ async function fetchChatData(matchId: string, currentUserId: string) {
     };
 }
 
-export default async function ChatPage({ params }: { params: { matchId: string } }) {
+export default async function ChatPage({ params }: { params: Promise<{ matchId: string }> }) {
+    const { matchId } = await params;
     const { data: { user } } = await createClient().auth.getUser();
     if (!user) redirect('/');
-    const chatData = await fetchChatData(params.matchId, user.id);
+    const chatData = await fetchChatData(matchId, user.id);
     if (!chatData) notFound();
 
     return (
-        <div className="min-h-screen bg-gray-100 flex flex-col">
+        <div className="h-dvh flex flex-col">
             <LoggedInHeader />
-            <ChatUI initialMessages={chatData.initialMessages} otherUser={chatData.otherUser} currentUser={user} matchId={params.matchId}/>
+            <ChatUI initialMessages={chatData.initialMessages} otherUser={chatData.otherUser} currentUser={user} matchId={matchId}/>
         </div>
     );
 }

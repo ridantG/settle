@@ -9,6 +9,8 @@ import { type User } from '@supabase/supabase-js';
 import { createClient } from '@/lib/supabase/client';
 import toast from 'react-hot-toast';
 import Link from 'next/link';
+import { FaArrowLeft, FaEllipsisV, FaPaperPlane } from 'react-icons/fa';
+import Avatar, { photoOf } from '@/components/Avatar';
 
 type ChatUIProps = {
     initialMessages: MessageWithAuthor[];
@@ -109,73 +111,79 @@ export default function ChatUI({ initialMessages, otherUser, currentUser, matchI
         ? `/roommate-results/${otherUser.id}` 
         : `/seeker-results/${otherUser.id}`;
 
+    const formatTime = (iso: string) => new Date(iso).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+
     return (
-        <>
-            <main className="flex-grow flex flex-col bg-gray-50">
-                {/* Chat Header with Menu */}
-                <div className="bg-white p-4 border-b border-gray-200 flex items-center justify-between gap-4 sticky top-[65px] z-10">
-                    <div className="flex items-center gap-4">
-                        <img 
-                            src={otherUser.image_url || 'https://placehold.co/40x40'} 
-                            alt={otherUser.name || 'Chat partner avatar'} 
-                            className="w-10 h-10 rounded-full object-cover" 
-                        />
-                        <h2 className="font-bold text-lg text-gray-800">{otherUser.name || 'User'}</h2>
+        <main className="flex-1 min-h-0 flex flex-col bg-gray-50">
+            {/* Conversation header */}
+            <div className="bg-white border-b border-gray-200">
+                <div className="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
+                    <div className="flex items-center gap-3 min-w-0">
+                        <Link href="/chat" className="p-2 -ml-2 rounded-lg text-gray-500 hover:bg-gray-100" aria-label="Back to messages"><FaArrowLeft /></Link>
+                        <Avatar src={photoOf(otherUser)} name={otherUser.name} className="h-10 w-10 text-sm" />
+                        <div className="min-w-0">
+                            <h2 className="font-semibold text-gray-900 truncate">{otherUser.name || 'Settle member'}</h2>
+                            <Link href={profileLink} className="text-xs text-green-700 hover:underline">View profile</Link>
+                        </div>
                     </div>
-                    
+
                     <div className="relative" ref={menuRef}>
-                        <button onClick={() => setIsMenuOpen(prev => !prev)} className="p-2 rounded-full hover:bg-gray-100 transition-colors">
-                            <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z" /></svg>
+                        <button onClick={() => setIsMenuOpen(prev => !prev)} className="p-2 rounded-lg text-gray-500 hover:bg-gray-100" aria-label="Conversation options" aria-haspopup="menu" aria-expanded={isMenuOpen}>
+                            <FaEllipsisV />
                         </button>
                         {isMenuOpen && (
-                            <div className="absolute right-0 mt-2 w-56 bg-white rounded-lg shadow-xl py-2 z-50 border border-gray-200">
-                                <Link href={profileLink} className="block w-full text-left px-4 py-2 text-gray-700 hover:bg-gray-100" onClick={() => setIsMenuOpen(false)}>
-                                    View Profile
-                                </Link>
-                                <button onClick={handleReportUser} className="w-full text-left px-4 py-2 text-red-600 hover:bg-red-50 font-semibold">
-                                    Report User
-                                </button>
+                            <div role="menu" className="absolute right-0 mt-2 w-48 card shadow-xl py-2 z-50">
+                                <Link href={profileLink} className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50" onClick={() => setIsMenuOpen(false)}>View profile</Link>
+                                <button onClick={handleReportUser} className="w-full text-left px-4 py-2 text-sm font-medium text-red-600 hover:bg-red-50">Report user</button>
                             </div>
                         )}
                     </div>
                 </div>
+            </div>
 
-                {/* Messages Area */}
-                <div className="flex-grow p-6 overflow-y-auto space-y-4">
-                    {messages.map(message => (
-                        <div key={message.id} className={`flex items-end gap-3 ${message.sender_id === currentUser.id ? 'justify-end' : 'justify-start'}`}>
-                            {message.sender_id !== currentUser.id && (
-                                <img 
-                                    src={message.profiles?.image_url || 'https://placehold.co/32x32'} 
-                                    alt={message.profiles?.name || 'User avatar'} 
-                                    className="w-8 h-8 rounded-full object-cover" 
-                                />
-                            )}
-                            <div className={`max-w-xs md:max-w-md p-3 rounded-2xl ${message.sender_id === currentUser.id ? 'bg-green-500 text-white' : 'bg-white shadow-sm'}`}>
-                                <p className="text-sm">{message.content}</p>
-                            </div>
+            {/* Messages */}
+            <div className="flex-1 overflow-y-auto">
+                <div className="max-w-3xl mx-auto px-4 py-6 space-y-3">
+                    {messages.length === 0 && (
+                        <div className="text-center py-16">
+                            <Avatar src={photoOf(otherUser)} name={otherUser.name} className="mx-auto h-16 w-16 text-xl" />
+                            <p className="mt-4 font-semibold text-gray-900">You matched with {otherUser.name || 'this person'}!</p>
+                            <p className="mt-1 text-sm text-gray-500">Break the ice: ask about their move-in date or neighbourhood.</p>
                         </div>
-                    ))}
+                    )}
+                    {messages.map(message => {
+                        const mine = message.sender_id === currentUser.id;
+                        return (
+                            <div key={message.id} className={`flex items-end gap-2 ${mine ? 'justify-end' : 'justify-start'}`}>
+                                {!mine && <Avatar src={photoOf(message.profiles)} name={message.profiles?.name} className="h-7 w-7 text-[10px]" />}
+                                <div className={`max-w-[75%] sm:max-w-md px-4 py-2.5 rounded-2xl ${mine ? 'bg-green-600 text-white rounded-br-md' : 'bg-white text-gray-800 border border-gray-200 rounded-bl-md'}`}>
+                                    <p className="text-sm whitespace-pre-wrap break-words">{message.content}</p>
+                                    <p className={`mt-1 text-[10px] ${mine ? 'text-green-100' : 'text-gray-400'}`}>{formatTime(message.created_at)}</p>
+                                </div>
+                            </div>
+                        );
+                    })}
                     <div ref={messagesEndRef} />
                 </div>
-                
-                {/* Message Input Form */}
-                <div className="bg-white p-4 border-t border-gray-200 sticky bottom-0">
-                    <form onSubmit={handleSendMessage} className="flex gap-4">
-                        <input
-                            type="text"
-                            value={newMessage}
-                            onChange={(e) => setNewMessage(e.target.value)}
-                            placeholder="Type your message..."
-                            className="flex-grow p-3 border border-gray-300 rounded-full"
-                            disabled={isSending}
-                        />
-                        <button type="submit" className="bg-green-500 text-white font-semibold px-6 py-3 rounded-full hover:bg-green-600 disabled:bg-gray-400" disabled={isSending}>
-                            Send
-                        </button>
-                    </form>
-                </div>
-            </main>
-        </>
+            </div>
+
+            {/* Composer */}
+            <div className="bg-white border-t border-gray-200">
+                <form onSubmit={handleSendMessage} className="max-w-3xl mx-auto px-4 py-3 flex gap-3">
+                    <input
+                        type="text"
+                        value={newMessage}
+                        onChange={(e) => setNewMessage(e.target.value)}
+                        placeholder="Write a message…"
+                        aria-label="Message"
+                        className="input rounded-full px-5"
+                        disabled={isSending}
+                    />
+                    <button type="submit" className="btn-primary rounded-full h-11 w-11 p-0 shrink-0" disabled={isSending || !newMessage.trim()} aria-label="Send message">
+                        <FaPaperPlane />
+                    </button>
+                </form>
+            </div>
+        </main>
     );
 }

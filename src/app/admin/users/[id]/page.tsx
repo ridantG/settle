@@ -2,9 +2,9 @@
 // FINAL, DEFINITIVE VERSION: Corrected PageProps type error.
 
 import { createClient } from '@/lib/supabase/server';
+import AdminShell from '@/components/AdminShell';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { redirect } from 'next/navigation';
-import Link from 'next/link';
 import UserDetailClient from './UserDetailClient';
 import { type Profile } from '@/lib/schemas'; // Import the correct type
 
@@ -16,7 +16,8 @@ async function fetchUserForReview(userId: string) {
 }
 
 // THE FIX IS HERE: The prop type is now correct and standard.
-export default async function AdminUserDetailPage({ params }: { params: { id: string } }) {
+export default async function AdminUserDetailPage({ params }: { params: Promise<{ id: string }> }) {
+    const { id } = await params;
     const supabase = createClient();
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) redirect('/admin/login');
@@ -24,18 +25,15 @@ export default async function AdminUserDetailPage({ params }: { params: { id: st
     const { data: adminProfile } = await supabase.from('profiles').select('is_admin').eq('id', user.id).single();
     if (!adminProfile?.is_admin) redirect('/');
 
-    const userForReview = await fetchUserForReview(params.id);
+    const userForReview = await fetchUserForReview(id);
 
     if (!userForReview) {
-        return ( <div className="p-8"><h1 className="text-2xl font-bold text-red-600">User Not Found</h1></div> );
+        return <AdminShell active="/admin/users" title="User not found" subtitle="This account may have been deleted." />;
     }
 
     return (
-        <div className="min-h-screen bg-gray-100">
-            <header className="bg-white shadow-sm p-4"><div className="max-w-7xl mx-auto flex justify-between"><h1 className="text-2xl font-bold">Settle Admin</h1><Link href="/admin/reports" className="text-sm font-semibold">&larr; Back to Reports</Link></div></header>
-            <main className="max-w-4xl mx-auto py-8 px-4">
+        <AdminShell active="/admin/users" title="Review user">
                 <UserDetailClient profile={userForReview as Profile} />
-            </main>
-        </div>
+            </AdminShell>
     );
 }

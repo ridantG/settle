@@ -10,6 +10,8 @@ import { useForm, SubmitHandler } from 'react-hook-form'; // Added SubmitHandler
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import toast from 'react-hot-toast';
+import Link from 'next/link';
+import LoggedInHeader from '@/components/LoggedInHeader';
 
 // --- Zod Schema ---
 const preferencesSchema = z.object({
@@ -147,28 +149,23 @@ export default function PreferencesPage() {
     }
   };
 
-  if (loading) return <div className="min-h-screen flex items-center justify-center">Loading...</div>;
+  if (loading) return <div className="min-h-screen flex items-center justify-center"><div className="h-10 w-10 rounded-full border-4 border-green-200 border-t-green-600 animate-spin" aria-label="Loading" /></div>;
 
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col justify-center py-12 sm:px-6 lg:px-8">
-      <div className="sm:mx-auto sm:w-full sm:max-w-md">
-        <h2 className="mt-6 text-center text-3xl font-extrabold text-gray-900">
-          Complete Your Profile
-        </h2>
-        <p className="mt-2 text-center text-sm text-gray-600">
-          Tell us a little about yourself to get started.
-        </p>
-      </div>
+    <div className="min-h-screen">
+      <LoggedInHeader />
+      <div className="page-narrow max-w-xl">
+        <h1 className="page-title">My profile</h1>
+        <p className="page-subtitle">Keep your basics up to date so matches know who they&apos;re talking to.</p>
 
-      <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
-        <div className="bg-white py-8 px-4 shadow sm:rounded-lg sm:px-10">
+        <div className="mt-8 card p-6 sm:p-8">
           <form className="space-y-6" onSubmit={handleSubmit(onSubmit)}>
             
             {/* Avatar Upload */}
             <div>
-              <label className="block text-sm font-medium text-gray-700">Profile Photo</label>
-              <div className="mt-2 flex items-center space-x-4">
-                <span className="inline-block h-12 w-12 rounded-full overflow-hidden bg-gray-100">
+              <label className="label">Profile Photo</label>
+              <div className="flex items-center gap-4">
+                <span className="inline-block h-16 w-16 rounded-full overflow-hidden bg-gray-100 ring-4 ring-green-50">
                   {avatarPreview ? (
                     <img src={avatarPreview} alt="Profile" className="h-full w-full object-cover" />
                   ) : (
@@ -177,7 +174,7 @@ export default function PreferencesPage() {
                     </svg>
                   )}
                 </span>
-                <label htmlFor="file-upload" className="cursor-pointer bg-white py-2 px-3 border border-gray-300 rounded-md shadow-sm text-sm leading-4 font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500">
+                <label htmlFor="file-upload" className="btn-secondary">
                   {uploading ? 'Uploading...' : 'Change'}
                   <input id="file-upload" name="file-upload" type="file" className="sr-only" accept="image/*" onChange={handleImageUpload} disabled={uploading} />
                 </label>
@@ -186,56 +183,64 @@ export default function PreferencesPage() {
 
             {/* Age */}
             <div>
-              <label htmlFor="age" className="block text-sm font-medium text-gray-700">Age</label>
-              <div className="mt-1">
+              <label htmlFor="age" className="label">Age</label>
+              <div>
                 <input 
                   id="age" 
                   type="number" 
                   {...register('age')} 
-                  className="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-green-500 focus:border-green-500 sm:text-sm" 
+                  className="input" 
                 />
-                {errors.age && <p className="mt-1 text-sm text-red-600">{errors.age.message}</p>}
+                {errors.age && <p className="field-error">{errors.age.message}</p>}
               </div>
             </div>
 
             {/* Gender */}
             <div>
-              <label htmlFor="gender" className="block text-sm font-medium text-gray-700">Gender</label>
-              <select id="gender" {...register('gender')} className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-green-500 focus:border-green-500 sm:text-sm rounded-md">
+              <label htmlFor="gender" className="label">Gender</label>
+              <select id="gender" {...register('gender')} className="input">
                 <option value="">Select...</option>
                 <option value="Male">Male</option>
                 <option value="Female">Female</option>
                 <option value="Non-binary">Non-binary</option>
                 <option value="Other">Other</option>
               </select>
-              {errors.gender && <p className="mt-1 text-sm text-red-600">{errors.gender.message}</p>}
+              {errors.gender && <p className="field-error">{errors.gender.message}</p>}
             </div>
 
             {/* City */}
             <div>
-              <label htmlFor="city" className="block text-sm font-medium text-gray-700">City</label>
-              <div className="mt-1">
-                <input id="city" type="text" {...register('city')} className="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-green-500 focus:border-green-500 sm:text-sm" />
-                {errors.city && <p className="mt-1 text-sm text-red-600">{errors.city.message}</p>}
+              <label htmlFor="city" className="label">City</label>
+              <div>
+                <input id="city" type="text" {...register('city')} className="input" />
+                {errors.city && <p className="field-error">{errors.city.message}</p>}
               </div>
             </div>
 
             {/* Bio */}
             <div>
-              <label htmlFor="bio" className="block text-sm font-medium text-gray-700">Bio (Optional)</label>
-              <div className="mt-1">
-                <textarea id="bio" rows={3} {...register('bio')} className="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-green-500 focus:border-green-500 sm:text-sm" />
-                {errors.bio && <p className="mt-1 text-sm text-red-600">{errors.bio.message}</p>}
+              <label htmlFor="bio" className="label">Bio (Optional)</label>
+              <div>
+                <textarea id="bio" rows={3} {...register('bio')} className="input" />
+                {errors.bio && <p className="field-error">{errors.bio.message}</p>}
               </div>
             </div>
 
             <div>
-              <button type="submit" disabled={loading || uploading} className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 disabled:opacity-50">
-                {loading ? 'Saving...' : 'Save & Continue'}
+              <button type="submit" disabled={loading || uploading} className="btn-primary btn-lg w-full">
+                {loading ? 'Saving…' : 'Save changes'}
               </button>
             </div>
           </form>
         </div>
+
+        <Link href="/onboarding?next=/preferences" className="mt-4 card p-5 flex items-center justify-between gap-4 transition hover:border-green-200 hover:shadow-md">
+          <span>
+            <span className="block font-semibold text-gray-900">Lifestyle &amp; work details</span>
+            <span className="block text-sm text-gray-500">Diet, smoking, drinking, pets, occupation</span>
+          </span>
+          <span className="text-sm font-semibold text-green-700">Edit &rarr;</span>
+        </Link>
       </div>
     </div>
   );
